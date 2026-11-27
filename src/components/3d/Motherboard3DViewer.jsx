@@ -12,6 +12,7 @@ import { buildGamingMotherboard } from './motherboards/gaming/GamingMotherboard'
 import { buildEntryMotherboard } from './motherboards/entry/EntryMotherboard';
 import { buildCreatorMotherboard } from './motherboards/creator/CreatorMotherboard';
 import { create3DPinMarker } from './motherboards/common/PinMarker3D';
+import { buildTechnicianLabEnvironment } from './environment/TechnicianLabEnvironment';
 import ComponentDetailModal from './ComponentDetailModal';
 
 /**
@@ -108,19 +109,17 @@ export default function Motherboard3DViewer({
     // 1. Scene
     const scene = new THREE.Scene();
     sceneRef.current = scene;
-    scene.background = new THREE.Color(0xf8fafc);
-    scene.fog = new THREE.FogExp2(0xf8fafc, 0.02);
 
-    // 2. Camera (UNTOUCHED: EXACT PRESERVED SETTINGS)
+    // 2. Camera: Wide-angle isometric establishing view
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.set(0, 9.8, 11.2);
+    camera.position.set(0, 8.8, 12.8);
     cameraRef.current = camera;
 
     // 3. Renderer
     const renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: true,
-      alpha: true,
+      alpha: false,
       powerPreference: "high-performance"
     });
     renderer.setSize(width, height);
@@ -129,35 +128,21 @@ export default function Motherboard3DViewer({
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     rendererRef.current = renderer;
 
-    // 4. OrbitControls (UNTOUCHED: EXACT PRESERVED SETTINGS)
+    // 4. OrbitControls with Table Collision Avoidance
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
     controls.maxPolarAngle = Math.PI / 2.05;
-    controls.minDistance = 3.0;
-    controls.maxDistance = 24;
-    controls.target.set(0, 0, 0);
+    controls.minDistance = 2.0;
+    controls.maxDistance = 28.0;
+    controls.target.set(0, 0.2, 0.0);
     controlsRef.current = controls;
 
-    // 5. Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.8);
-    scene.add(ambientLight);
-
-    const mainLight = new THREE.DirectionalLight(0xffffff, 2.6);
-    mainLight.position.set(8, 14, 8);
-    mainLight.castShadow = true;
-    mainLight.shadow.mapSize.width = 1024;
-    mainLight.shadow.mapSize.height = 1024;
-    scene.add(mainLight);
-
+    // 5. Bright Minimalist Studio Environment (Clean room, white/light desk, contact shadow, uniform light)
     const accentLightColor = isGaming ? 0x10b981 : isCreator ? 0x0284c7 : 0x0d9488;
-    const greenFill = new THREE.PointLight(accentLightColor, 1.8, 20);
-    greenFill.position.set(-6, 5, -4);
-    scene.add(greenFill);
-
-    const tealFill = new THREE.PointLight(0x06b6d4, 1.5, 20);
-    tealFill.position.set(6, 4, 6);
-    scene.add(tealFill);
+    const labEnv = buildTechnicianLabEnvironment(scene, { accentColor: accentLightColor });
+    sideFillRight.position.set(5.5, 3.5, 4.0);
+    scene.add(sideFillRight);
 
     // 6. Build Motherboard Geometry (Category Isolated)
     if (isDesktop) {
@@ -326,6 +311,7 @@ export default function Motherboard3DViewer({
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('click', onPointerClick);
       cancelAnimationFrame(animFrameRef.current);
+      labEnv.dispose();
       renderer.dispose();
     };
   }, [laptopId, isGaming, isCreator, isDesktop, isAutoRotate]);
@@ -334,34 +320,34 @@ export default function Motherboard3DViewer({
     if (cameraRef.current && controlsRef.current) {
       targetCamPosRef.current = {
         position: new THREE.Vector3(
-          pin.position3D.x + (pin.cameraAngle?.x || 0) * 0.4,
-          pin.cameraAngle?.y || 4.2,
+          pin.position3D.x + (pin.cameraAngle?.x || 0) * 0.35,
+          Math.max(pin.cameraAngle?.y || 3.4, 2.2),
           pin.position3D.z + 3.2
         ),
-        target: new THREE.Vector3(pin.position3D.x, pin.position3D.y, pin.position3D.z)
+        target: new THREE.Vector3(pin.position3D.x, Math.max(pin.position3D.y, 0.15), pin.position3D.z)
       };
     }
   };
 
-  // View Presets (UNTOUCHED: EXACT PRESERVED SETTINGS)
+  // View Presets (Wide Establishing View, Top-Down & Front Inspection)
   const setCameraAngle = (view) => {
     setCameraView(view);
     if (!cameraRef.current || !controlsRef.current) return;
 
     if (view === 'isometric') {
       targetCamPosRef.current = {
-        position: new THREE.Vector3(0, 9.5, 10.5),
-        target: new THREE.Vector3(0, 0, 0)
+        position: new THREE.Vector3(0, 8.8, 12.8),
+        target: new THREE.Vector3(0, 0.2, 0)
       };
     } else if (view === 'topdown') {
       targetCamPosRef.current = {
-        position: new THREE.Vector3(0, 13, 0.01),
+        position: new THREE.Vector3(0, 14.0, 0.01),
         target: new THREE.Vector3(0, 0, 0)
       };
     } else if (view === 'front') {
       targetCamPosRef.current = {
-        position: new THREE.Vector3(0, 2.2, 9),
-        target: new THREE.Vector3(0, 0.4, 0)
+        position: new THREE.Vector3(0, 3.2, 11.0),
+        target: new THREE.Vector3(0, 0.4, 0.5)
       };
     }
   };

@@ -10,6 +10,9 @@ import {
   Battery,
   Layers,
   RefreshCw,
+  Eye,
+  RotateCcw,
+  ArrowRight,
 } from 'lucide-react';
 import Component3DViewer from '../3d/Component3DViewer';
 import { getLaptopById } from '../../data/laptopData';
@@ -19,6 +22,7 @@ import { CREATOR_MOTHERBOARD_PINS, getCreatorPinByNumber } from '../../data/crea
 import { buildGamingMotherboard } from '../3d/motherboards/gaming/GamingMotherboard';
 import { buildEntryMotherboard } from '../3d/motherboards/entry/EntryMotherboard';
 import { buildCreatorMotherboard } from '../3d/motherboards/creator/CreatorMotherboard';
+import { buildTechnicianLabEnvironment } from '../3d/environment/TechnicianLabEnvironment';
 
 /**
  * LaptopDetail (Edukasi VR Sub-Page)
@@ -42,7 +46,7 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
     getPin = getCreatorPinByNumber;
   }
 
-  const defaultPinNum = 2;
+  const defaultPinNum = null;
   const [selectedPinNumber, setSelectedPinNumber] = useState(defaultPinNum);
   const [hoveredPin, setHoveredPin] = useState(null);
   const [isAutoRotate, setIsAutoRotate] = useState(false);
@@ -78,8 +82,9 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
   const updateHighlightRef = useRef(null);
   const animFrameRef = useRef(null);
   const targetCamPosRef = useRef(null);
+  const isFirstMountRef = useRef(true);
 
-  const activePin = getPin(selectedPinNumber) || currentPins[0];
+  const activePin = selectedPinNumber ? getPin(selectedPinNumber) : null;
 
   let specItems = [];
   if (isGaming) {
@@ -121,17 +126,17 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
 
     const scene = new THREE.Scene();
     sceneRef.current = scene;
-    scene.background = new THREE.Color(0xf8fafc);
-    scene.fog = new THREE.FogExp2(0xf8fafc, 0.022);
 
+    // 1. Wide First-View Camera (Wide-angle isometric establishing shot showing entire desk & assembly)
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.set(0, 10, 11);
+    camera.position.set(0, 8.8, 12.8);
     cameraRef.current = camera;
 
+    // 2. High-Performance WebGL Renderer with Soft Shadow Mapping
     const renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: true,
-      alpha: true,
+      alpha: false,
       powerPreference: 'high-performance',
     });
     renderer.setSize(width, height);
@@ -140,36 +145,19 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     rendererRef.current = renderer;
 
+    // 3. OrbitControls (Table collision prevention: maxPolarAngle prevents dipping under workbench)
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
     controls.maxPolarAngle = Math.PI / 2.05;
-    controls.minDistance = 2.8;
-    controls.maxDistance = 24;
-    controls.target.set(0, 0, 0);
+    controls.minDistance = 2.0;
+    controls.maxDistance = 28.0;
+    controls.target.set(0, 0.2, 0.0);
     controlsRef.current = controls;
 
-    const ambientLight = new THREE.AmbientLight(0xffffff, 2.1);
-    scene.add(ambientLight);
-
-    const mainLight = new THREE.DirectionalLight(0xffffff, 2.7);
-    mainLight.position.set(8, 16, 8);
-    mainLight.castShadow = true;
-    mainLight.shadow.mapSize.width = 1024;
-    mainLight.shadow.mapSize.height = 1024;
-    scene.add(mainLight);
-
-    const accentFill = new THREE.PointLight(
-      isGaming ? 0x10b981 : isCreator ? 0x0284c7 : 0x0d9488,
-      2.0,
-      25
-    );
-    accentFill.position.set(-6, 6, -4);
-    scene.add(accentFill);
-
-    const cyanFill = new THREE.PointLight(0x06b6d4, 1.6, 25);
-    cyanFill.position.set(6, 5, 6);
-    scene.add(cyanFill);
+    // 4. Bright Minimalist Studio Environment (Clean room, white/light desk, contact shadow, uniform light)
+    const labAccent = isGaming ? 0x10b981 : isCreator ? 0x0284c7 : 0x0d9488;
+    const labEnv = buildTechnicianLabEnvironment(scene, { accentColor: labAccent });
 
     if (isGaming) {
       const { pinMeshes, fanRotators, updateHighlight } = buildGamingMotherboard(scene);
@@ -332,11 +320,19 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('click', onPointerClick);
       cancelAnimationFrame(animFrameRef.current);
+      labEnv.dispose();
       renderer.dispose();
     };
   }, [laptopId, isAutoRotate]);
 
   useEffect(() => {
+    // When no pin is selected (initial load or reset), do not zoom-in
+    if (!selectedPinNumber) {
+      if (updateHighlightRef.current) {
+        updateHighlightRef.current(null);
+      }
+      return;
+    }
     const pin = getPin(selectedPinNumber);
     if (pin) {
       focusCameraOnPin(pin);
@@ -351,10 +347,10 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
       targetCamPosRef.current = {
         position: new THREE.Vector3(
           pin.position3D.x + (pin.cameraAngle?.x || 0) * 0.35,
-          pin.cameraAngle?.y || 4.2,
-          pin.position3D.z + 3.2
+          Math.max(pin.cameraAngle?.y || 4.2, 3.2),
+          pin.position3D.z + 3.4
         ),
-        target: new THREE.Vector3(pin.position3D.x, pin.position3D.y, pin.position3D.z),
+        target: new THREE.Vector3(pin.position3D.x, Math.max(pin.position3D.y, 0.2), pin.position3D.z),
       };
     }
   };
@@ -365,18 +361,18 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
 
     if (view === 'isometric') {
       targetCamPosRef.current = {
-        position: new THREE.Vector3(0, 9.8, 10.8),
-        target: new THREE.Vector3(0, 0, 0),
+        position: new THREE.Vector3(0, 8.8, 12.8),
+        target: new THREE.Vector3(0, 0.2, 0),
       };
     } else if (view === 'topdown') {
       targetCamPosRef.current = {
-        position: new THREE.Vector3(0, 13, 0.01),
+        position: new THREE.Vector3(0, 14.0, 0.01),
         target: new THREE.Vector3(0, 0, 0),
       };
     } else if (view === 'front') {
       targetCamPosRef.current = {
-        position: new THREE.Vector3(0, 2.2, 9),
-        target: new THREE.Vector3(0, 0.4, 0),
+        position: new THREE.Vector3(0, 3.2, 11.0),
+        target: new THREE.Vector3(0, 0.4, 0.5),
       };
     }
   };
@@ -468,7 +464,7 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
       {/* ── 2. 3D WEBGL MOTHERBOARD VIEWPORT (Dedicated box on Mobile, Fullscreen on Desktop) ── */}
       <div
         ref={canvasWrapperRef}
-        className="relative w-full h-[42dvh] min-h-[260px] sm:h-[48dvh] lg:absolute lg:inset-0 lg:h-full bg-slate-100 overflow-hidden shrink-0"
+        className="relative w-full h-[42dvh] min-h-[260px] sm:h-[48dvh] lg:absolute lg:inset-0 lg:h-full bg-[#f8fafc] overflow-hidden shrink-0"
       >
         <canvas
           ref={canvasRef}
@@ -488,8 +484,23 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
 
         {/* Pin 1-10 Selector Bar (Docked cleanly at bottom of 3D Viewport) */}
         <div className="absolute bottom-2.5 left-2.5 right-2.5 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-20 flex items-center justify-start sm:justify-center gap-1 sm:gap-1.5 p-1.5 rounded-xl bg-white/95 border border-slate-200 backdrop-blur-xl shadow-lg overflow-x-auto max-w-full">
-          <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider px-2 hidden sm:inline font-semibold shrink-0">
-            PIN 1–10:
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedPinNumber(null);
+              setCameraAngle('isometric');
+            }}
+            className={`px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold transition-all shrink-0 cursor-pointer ${
+              !selectedPinNumber
+                ? 'bg-emerald-600 text-white shadow-2xs'
+                : 'bg-slate-100 text-slate-600 hover:text-emerald-700 hover:bg-white border border-slate-200'
+            }`}
+            title="Tampilan Penuh Keseluruhan Meja"
+          >
+            SEMUA
+          </button>
+          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider px-1 hidden sm:inline font-semibold shrink-0">
+            PIN:
           </span>
           {currentPins.map((pin) => {
             const isSelected = selectedPinNumber === pin.pinNumber;
@@ -582,8 +593,8 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
             </div>
           </div>
 
-          {/* DESKTOP RIGHT PANEL: ACTIVE COMPONENT TECHNICAL DOSSIER */}
-          {activePin && (
+          {/* DESKTOP RIGHT PANEL: COMPONENT TECHNICAL DOSSIER OR NEUTRAL OVERVIEW */}
+          {activePin ? (
             <div className="absolute top-16 right-4 bottom-16 w-80 xl:w-88 max-w-[352px] z-20 flex flex-col justify-between pointer-events-auto backdrop-blur-xl bg-white/95 border border-slate-200 rounded-xl p-4 shadow-lg overflow-y-auto">
               <div className="space-y-3">
                 <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
@@ -694,10 +705,92 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 mt-2">
-                <p className="text-[11px] text-slate-600 font-sans leading-tight">
-                  <strong className="text-slate-900">Catatan Inspeksi:</strong> {activePin.vrNote}
-                </p>
+              <div className="mt-2 space-y-2">
+                <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <p className="text-[11px] text-slate-600 font-sans leading-tight">
+                    <strong className="text-slate-900">Catatan Inspeksi:</strong> {activePin.vrNote}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedPinNumber(null);
+                    setCameraAngle('isometric');
+                  }}
+                  className="w-full py-2 px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-sans text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-2xs transition-all"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
+                  <span>Kembali ke Tampilan Penuh</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="absolute top-16 right-4 bottom-16 w-80 xl:w-88 max-w-[352px] z-20 flex flex-col justify-between pointer-events-auto backdrop-blur-xl bg-white/95 border border-slate-200 rounded-xl p-4 shadow-lg overflow-y-auto">
+              <div className="space-y-3.5">
+                <div className="border-b border-slate-200 pb-3">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase tracking-wider">
+                      Mode Tampilan Penuh
+                    </span>
+                    <span className="text-[10px] font-mono text-slate-500 font-semibold">
+                      10 Modul Terpasang
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-bold font-display text-slate-900">
+                    Ikhtisar Rakitan Motherboard
+                  </h3>
+                  <p className="text-xs text-slate-600 font-sans mt-1 leading-relaxed">
+                    Kamera berada pada sudut pandang luas (wide-angle) menampilkan keseluruhan tata letak sirkuit laptop secara utuh di atas meja kerja.
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-200/80 text-xs font-sans text-emerald-900 space-y-1.5">
+                  <div className="font-bold flex items-center gap-1.5 text-emerald-800">
+                    <Eye className="w-4 h-4 text-emerald-600" />
+                    <span>Petunjuk Eksplorasi Interaktif:</span>
+                  </div>
+                  <p className="text-[11px] text-emerald-700 leading-relaxed">
+                    Klik modul pada daftar di sebelah kiri atau nomor pin pada papan sirkuit untuk memfokuskan kamera dan menginspeksi rincian teknis komponen.
+                  </p>
+                </div>
+
+                <div>
+                  <h5 className="text-[10px] font-mono uppercase tracking-wider text-slate-500 mb-2 font-semibold">
+                    Komponen Arsitektur Utama:
+                  </h5>
+                  <div className="space-y-2">
+                    {specItems.slice(0, 4).map((spec, idx) => (
+                      <div
+                        key={idx}
+                        onClick={() => setSelectedPinNumber(spec.pinNum)}
+                        className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition-all cursor-pointer flex items-center justify-between group"
+                      >
+                        <div className="min-w-0 pr-2">
+                          <span className="text-xs font-bold text-slate-800 block truncate group-hover:text-emerald-700 transition-colors">
+                            {spec.label}
+                          </span>
+                          <span className="text-[11px] text-slate-500 truncate block">
+                            {spec.value}
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-mono font-bold text-emerald-700 bg-white border border-emerald-300 px-2 py-0.5 rounded-md shadow-2xs shrink-0">
+                          PIN #{spec.pinNum < 10 ? `0${spec.pinNum}` : spec.pinNum}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => setSelectedPinNumber(2)}
+                  className="w-full py-2.5 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-sans text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-sm transition-all"
+                >
+                  <span>Mulai Inspeksi: CPU (Pin #02)</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
           )}
@@ -717,7 +810,7 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Detail Pin #{selectedPinNumber < 10 ? `0${selectedPinNumber}` : selectedPinNumber} ({activePin?.shortName})
+                {activePin ? `Detail Pin #${activePin.pinNumber} (${activePin.shortName})` : 'Ikhtisar Arsitektur'}
               </button>
               <button
                 type="button"
@@ -728,9 +821,33 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Daftar Modul (6)
+                Daftar Modul ({specItems.length})
               </button>
             </div>
+
+            {mobileTab === 'dossier' && !activePin && (
+              <div className="space-y-3 animate-fade-slide-up p-1">
+                <div className="border-b border-slate-100 pb-2.5">
+                  <span className="text-[10px] font-mono font-bold text-emerald-700 uppercase block mb-1">
+                    Mode Tampilan Penuh
+                  </span>
+                  <h3 className="text-sm font-bold font-display text-slate-900">
+                    Pilih Komponen untuk Memulai
+                  </h3>
+                  <p className="text-xs text-slate-600 font-sans mt-1 leading-relaxed">
+                    Kamera berada pada sudut pandang luas melihat keseluruhan rakitan laptop. Pilih salah satu nomor pin di strip atas atau buka tab "Daftar Modul" untuk zoom-in ke komponen tertentu.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedPinNumber(2)}
+                  className="w-full py-2.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-2xs cursor-pointer"
+                >
+                  <span>Mulai Inspeksi: CPU (Pin #02)</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
 
             {mobileTab === 'dossier' && activePin && (
               <div className="space-y-3 animate-fade-slide-up">
@@ -815,6 +932,18 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
                     </div>
                   ))}
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedPinNumber(null);
+                    setCameraAngle('isometric');
+                  }}
+                  className="w-full py-2 px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-sans font-semibold flex items-center justify-center gap-1.5 shadow-2xs mt-2 cursor-pointer transition-all"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
+                  <span>Kembali ke Tampilan Penuh</span>
+                </button>
               </div>
             )}
 
