@@ -3,6 +3,7 @@ import { ArrowRight, X, ChevronRight, ChevronLeft, Youtube, ExternalLink } from 
 import { COMPONENTS } from '../../data/componentData';
 import { getComponentLearning, getYoutubeUrl } from '../../data/learningResources';
 import Component3DViewer from '../3d/Component3DViewer';
+import { PageHeader } from '../common/UIPrimitives';
 
 /**
  * Edukasi VR — Katalog Komponen 3D
@@ -34,18 +35,13 @@ export default function ComponentLibrary({ onNavigate }) {
   return (
     <div className="min-h-[calc(100dvh-3.75rem)] lg:h-[calc(100vh-3.75rem)] lg:max-h-[calc(100vh-3.75rem)] lg:overflow-hidden flex flex-col justify-between px-4 sm:px-8 lg:px-10 max-w-7xl mx-auto py-4 pb-10 lg:py-5 gap-4 lg:gap-0 select-none">
       
-      {/* 1. PAGE HEADER (Plain Eyebrow Text, No Capsule Pill) */}
-      <div className="text-center pt-1 shrink-0">
-        <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-700 mb-1">
-          Modul 01 • Edukasi Virtual Reality (Katalog Perangkat Keras)
-        </p>
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-display text-slate-900 tracking-tight">
-          Katalog Komponen 3D
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-500 font-sans mt-1 max-w-xl mx-auto">
-          Pilih salah satu modul perangkat keras untuk menginspeksi geometri 3D, foto fisik riil, dan prinsip kerjanya.
-        </p>
-      </div>
+      {/* 1. CLEAN PAGE HEADER */}
+      <PageHeader
+        align="center"
+        title="Katalog Komponen 3D"
+        subtitle="Pilih komponen laptop untuk melihat model 3D, foto asli, dan fungsinya."
+        className="pt-1 shrink-0"
+      />
 
       {/* 2. 8 COMPONENTS GRID (Responsive 1 -> 2 -> 4 Columns, rounded-xl, p-4, gap-4) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 my-auto py-1 sm:py-2">
@@ -68,7 +64,7 @@ export default function ComponentLibrary({ onNavigate }) {
               }}
               onMouseEnter={() => setHoveredCard(comp.id)}
               onMouseLeave={() => setHoveredCard(null)}
-              className={`group rounded-xl bg-white p-4 flex flex-col justify-between relative overflow-hidden select-none cursor-pointer border border-slate-200 ${acc.hoverBorder} shadow-2xs hover:-translate-y-1.5 hover:shadow-xl active:scale-95 transition-all duration-300 ease-out`}
+              className={`group rounded-2xl bg-white p-4 flex flex-col justify-between relative overflow-hidden select-none cursor-pointer border border-slate-200 ${acc.hoverBorder} shadow-2xs hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] transition-all duration-200 ease-out`}
             >
               <div>
                 {/* Top Metadata Row */}
@@ -123,29 +119,29 @@ export default function ComponentLibrary({ onNavigate }) {
       <div className="pb-2 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-center shrink-0">
         <button
           type="button"
-          onClick={() => onNavigate('laptop-selection')}
+          onClick={() => onNavigate('vr-room')}
           className="text-xs font-sans text-slate-700 hover:text-slate-900 font-semibold inline-flex items-center gap-1.5 cursor-pointer"
         >
-          <span>← Kembali ke Arsitektur Laptop</span>
+          <span>← Kembali ke Ruang VR 3D</span>
         </button>
         <span className="text-slate-300 hidden sm:inline">|</span>
         <button
           type="button"
-          onClick={() => onNavigate('challenge-lab')}
+          onClick={() => onNavigate('challenge-lab', { tab: 'hub' })}
           className="text-xs font-sans text-emerald-700 hover:text-emerald-800 font-semibold inline-flex items-center gap-1.5 cursor-pointer"
         >
-          <span>Uji Pemahaman di Challenge Lab →</span>
+          <span>Uji Pemahaman di Challenge Arena →</span>
         </button>
       </div>
 
-      {/* 4. 3D COMPONENT INSPECTOR MODAL (rounded-xl, Clean Segmented Controls) */}
+      {/* 4. 3D COMPONENT INSPECTOR MODAL (rounded-2xl, Clean Segmented Controls) */}
       {activeComp && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs"
           onClick={() => setSelectedCompId(null)}
         >
           <div
-            className="relative w-full max-w-4xl max-h-[92dvh] rounded-xl bg-white border border-slate-200 shadow-2xl flex flex-col overflow-hidden text-slate-800"
+            className="relative w-full max-w-4xl max-h-[92dvh] rounded-2xl bg-white border border-slate-200 shadow-2xl flex flex-col overflow-hidden text-slate-800"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Top Bar */}

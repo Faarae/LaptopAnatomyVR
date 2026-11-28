@@ -1,156 +1,156 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock, Sparkles } from 'lucide-react';
 
-const THEME_STYLES = {
+const THEME_MAP = {
   emerald: {
-    topBar: 'from-emerald-500 to-teal-500',
-    numActive: 'bg-emerald-600 text-white shadow-2xs',
-    numIdle: 'bg-emerald-50 border-emerald-200 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white',
-    cardActive: 'bg-emerald-50/45 border-2 border-emerald-500 ring-2 ring-emerald-500/20 shadow-lg shadow-emerald-500/10',
-    cardHover: 'hover:border-emerald-400',
-    catText: 'text-emerald-700',
+    bannerBg: 'from-emerald-500/15 via-teal-500/10 to-white',
+    iconBox: 'bg-emerald-600 text-white shadow-emerald-600/25',
+    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    btn: 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/20',
+    ring: 'hover:border-emerald-400',
   },
   violet: {
-    topBar: 'from-violet-500 to-purple-500',
-    numActive: 'bg-violet-600 text-white shadow-2xs',
-    numIdle: 'bg-violet-50 border-violet-200 text-violet-700 group-hover:bg-violet-600 group-hover:text-white',
-    cardActive: 'bg-violet-50/45 border-2 border-violet-500 ring-2 ring-violet-500/20 shadow-lg shadow-violet-500/10',
-    cardHover: 'hover:border-violet-400',
-    catText: 'text-violet-700',
+    bannerBg: 'from-violet-500/15 via-purple-500/10 to-white',
+    iconBox: 'bg-violet-600 text-white shadow-violet-600/25',
+    badge: 'bg-violet-50 text-violet-700 border-violet-200',
+    btn: 'bg-violet-600 hover:bg-violet-500 text-white shadow-violet-600/20',
+    ring: 'hover:border-violet-400',
   },
   amber: {
-    topBar: 'from-amber-500 to-orange-500',
-    numActive: 'bg-amber-500 text-white shadow-2xs',
-    numIdle: 'bg-amber-50 border-amber-200 text-amber-700 group-hover:bg-amber-500 group-hover:text-white',
-    cardActive: 'bg-amber-50/45 border-2 border-amber-500 ring-2 ring-amber-500/20 shadow-lg shadow-amber-500/10',
-    cardHover: 'hover:border-amber-400',
-    catText: 'text-amber-700',
+    bannerBg: 'from-amber-500/15 via-orange-500/10 to-white',
+    iconBox: 'bg-amber-500 text-white shadow-amber-500/25',
+    badge: 'bg-amber-50 text-amber-800 border-amber-200',
+    btn: 'bg-amber-500 hover:bg-amber-400 text-white shadow-amber-500/20',
+    ring: 'hover:border-amber-400',
   },
   teal: {
-    topBar: 'from-teal-500 to-cyan-500',
-    numActive: 'bg-teal-600 text-white shadow-2xs',
-    numIdle: 'bg-teal-50 border-teal-200 text-teal-700 group-hover:bg-teal-600 group-hover:text-white',
-    cardActive: 'bg-teal-50/45 border-2 border-teal-500 ring-2 ring-teal-500/20 shadow-lg shadow-teal-500/10',
-    cardHover: 'hover:border-teal-400',
-    catText: 'text-teal-700',
+    bannerBg: 'from-teal-500/15 via-cyan-500/10 to-white',
+    iconBox: 'bg-teal-600 text-white shadow-teal-600/25',
+    badge: 'bg-teal-50 text-teal-700 border-teal-200',
+    btn: 'bg-teal-600 hover:bg-teal-500 text-white shadow-teal-600/20',
+    ring: 'hover:border-teal-400',
   },
   rose: {
-    topBar: 'from-rose-500 to-pink-500',
-    numActive: 'bg-rose-600 text-white shadow-2xs',
-    numIdle: 'bg-rose-50 border-rose-200 text-rose-700 group-hover:bg-rose-600 group-hover:text-white',
-    cardActive: 'bg-rose-50/45 border-2 border-rose-500 ring-2 ring-rose-500/20 shadow-lg shadow-rose-500/10',
-    cardHover: 'hover:border-rose-400',
-    catText: 'text-rose-700',
+    bannerBg: 'from-rose-500/15 via-pink-500/10 to-white',
+    iconBox: 'bg-rose-600 text-white shadow-rose-600/25',
+    badge: 'bg-rose-50 text-rose-700 border-rose-200',
+    btn: 'bg-rose-600 hover:bg-rose-500 text-white shadow-rose-600/20',
+    ring: 'hover:border-rose-400',
   },
-  purple: {
-    topBar: 'from-purple-500 to-indigo-500',
-    numActive: 'bg-purple-600 text-white shadow-2xs',
-    numIdle: 'bg-purple-50 border-purple-200 text-purple-700 group-hover:bg-purple-600 group-hover:text-white',
-    cardActive: 'bg-purple-50/45 border-2 border-purple-500 ring-2 ring-purple-500/20 shadow-lg shadow-purple-500/10',
-    cardHover: 'hover:border-purple-400',
-    catText: 'text-purple-700',
+  sky: {
+    bannerBg: 'from-sky-500/15 via-blue-500/10 to-white',
+    iconBox: 'bg-sky-600 text-white shadow-sky-600/25',
+    badge: 'bg-sky-50 text-sky-700 border-sky-200',
+    btn: 'bg-sky-600 hover:bg-sky-500 text-white shadow-sky-600/20',
+    ring: 'hover:border-sky-400',
   },
 };
 
 /**
- * ChallengeCard — Vibrant Tactile Interactive Module Selector Card
- * - Active state features glowing border & blinking green pulse dot indicator
- * - Color-coded square number badge + Radiant Gold XP reward tag
+ * ChallengeCard — Gamified Card with Distinct Visual Identity per Game
  */
 export default function ChallengeCard({
   id,
   number,
   title,
-  category,
-  xpReward = '+500 XP',
+  tagline,
+  xpReward,
+  difficulty,
+  duration,
   theme = 'emerald',
-  description,
-  isSelected = false,
+  image,
+  icon: Icon,
+  isCompleted = false,
+  bestScore = 0,
   onSelect,
 }) {
-  const t = THEME_STYLES[theme] || THEME_STYLES.emerald;
+  const t = THEME_MAP[theme] || THEME_MAP.emerald;
 
   return (
     <div
       onClick={() => onSelect?.(id)}
       data-sfx="click"
-      className={`
-        group relative rounded-xl p-3.5 flex flex-col justify-between cursor-pointer select-none overflow-hidden
-        transition-all duration-200 active:scale-[0.98]
-        ${
-          isSelected
-            ? `${t.cardActive} text-slate-900`
-            : `bg-white border border-slate-200 ${t.cardHover} hover:-translate-y-0.5 hover:shadow-md text-slate-800 shadow-2xs`
-        }
-      `}
+      className={`group rounded-2xl bg-white border border-slate-200 ${t.ring} shadow-2xs hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between overflow-hidden cursor-pointer select-none`}
     >
-      {/* Top Gradient Accent Bar */}
-      <div
-        className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${t.topBar} ${
-          isSelected ? 'opacity-100' : 'opacity-65 group-hover:opacity-100'
-        } transition-opacity`}
-      />
+      {/* Top Visual Identity Banner */}
+      <div className={`relative p-4 pb-3 bg-gradient-to-br ${t.bannerBg} border-b border-slate-100`}>
+        <div className="flex items-start justify-between gap-2 mb-3">
+          <div className="flex items-center gap-2.5">
+            <div className={`w-10 h-10 rounded-xl ${t.iconBox} shadow-sm flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105`}>
+              {Icon && <Icon className="w-5 h-5" strokeWidth={2} />}
+            </div>
+            <div>
+              <span className="text-[10px] font-mono font-bold text-slate-500 block">
+                GAME {number}
+              </span>
+              <span className={`inline-block px-2 py-0.5 rounded-md border text-[10px] font-semibold ${t.badge}`}>
+                {difficulty}
+              </span>
+            </div>
+          </div>
 
-      {/* Top Header: Color-Coded Square Number Badge, Title, Gold XP & Blinking Pulse Indicator */}
-      <div
-        className={`flex items-center justify-between border-b pb-2 mb-1.5 pt-0.5 ${
-          isSelected ? 'border-slate-200/90' : 'border-slate-100'
-        }`}
-      >
-        <div className="flex items-center gap-2 min-w-0">
-          <span
-            className={`w-6 h-6 rounded-md border font-mono text-xs font-bold flex items-center justify-center shrink-0 transition-colors ${
-              isSelected ? t.numActive : t.numIdle
-            }`}
-          >
-            {number}
-          </span>
-          <h3 className="font-display font-bold text-xs sm:text-sm tracking-tight text-slate-900 truncate">
-            {title}
-          </h3>
+          {/* Hardware Visual Thumbnail */}
+          {image && (
+            <div className="w-12 h-12 rounded-xl overflow-hidden border border-white shadow-xs bg-slate-100 shrink-0">
+              <img
+                src={image}
+                alt={title}
+                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+              />
+            </div>
+          )}
         </div>
 
-        {/* Gold XP Tag + Active Blinking Green Pulse Indicator */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          <span className="px-1.5 py-0.5 rounded-md bg-amber-50 border border-amber-200/80 text-amber-700 font-mono text-[9px] font-bold">
-            {xpReward}
+        {/* Status & Reward Strip */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-mono text-[11px] font-bold">
+            <Sparkles className="w-3 h-3 text-amber-500" />
+            <span>{xpReward}</span>
           </span>
-          {isSelected ? (
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-xs bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-xs h-2.5 w-2.5 bg-emerald-500" />
+
+          {isCompleted ? (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-semibold">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Selesai</span>
             </span>
           ) : (
-            <span className="h-2 w-2 rounded-xs bg-slate-200 group-hover:bg-emerald-400 transition-colors" />
+            <span className="inline-flex items-center gap-1 text-[11px] font-sans text-slate-500">
+              <Clock className="w-3 h-3" />
+              <span>{duration}</span>
+            </span>
           )}
         </div>
       </div>
 
-      {/* Middle Description */}
-      <div className="my-1">
-        <p className="text-xs font-sans text-slate-600 leading-relaxed line-clamp-2">
-          {description}
-        </p>
-      </div>
+      {/* Body */}
+      <div className="p-4 flex-1 flex flex-col justify-between">
+        <div>
+          <h3 className="text-base sm:text-lg font-bold font-display text-slate-900">
+            {title}
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-600 font-sans mt-1 line-clamp-2 leading-relaxed">
+            {tagline}
+          </p>
 
-      {/* Bottom Footer: Category & Preview Action */}
-      <div
-        className={`flex items-center justify-between pt-2 border-t mt-1 text-[10px] font-mono ${
-          isSelected ? 'border-slate-200/90' : 'border-slate-100'
-        }`}
-      >
-        <span className={`uppercase tracking-wider font-bold ${t.catText}`}>
-          {category}
-        </span>
-
-        <div
-          className={`flex items-center gap-1 font-bold transition-transform duration-200 group-hover:translate-x-1 ${
-            isSelected ? 'text-emerald-700' : 'text-slate-600 group-hover:text-emerald-700'
-          }`}
-        >
-          <span>{isSelected ? 'AKTIF' : 'COBA'}</span>
-          <ArrowRight strokeWidth={2} className="w-3 h-3" />
+          {bestScore > 0 && (
+            <p className="mt-2.5 text-[11px] font-mono font-semibold text-emerald-700">
+              Skor Terbaik: {bestScore} pts
+            </p>
+          )}
         </div>
+
+        {/* Action Button */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelect?.(id);
+          }}
+          className={`mt-4 w-full py-2.5 px-4 rounded-xl font-display font-semibold text-xs sm:text-sm shadow-sm active:scale-95 transition-all inline-flex items-center justify-center gap-2 cursor-pointer ${t.btn}`}
+        >
+          <span>{isCompleted ? 'Main Lagi' : 'Play'}</span>
+          <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1" />
+        </button>
       </div>
     </div>
   );

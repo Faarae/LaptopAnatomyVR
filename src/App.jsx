@@ -22,7 +22,9 @@ export default function App() {
   // Page Transition state (smooth fade-in & slide-up ~220ms)
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [displayPage, setDisplayPage] = useState('landing');
+  const [previousPage, setPreviousPage] = useState('landing');
   const mainRef = useRef(null);
+  const navTimerRef = useRef(null);
 
   // Mouse coordinates for global subtle parallax and interactive lighting
   const [mousePos, setMousePos] = useState({ x: -500, y: -500 });
@@ -47,7 +49,7 @@ export default function App() {
     return () => window.removeEventListener('click', handleGlobalClick, true);
   }, []);
 
-  // Smooth fade-in & slide-up page transition coordinator (~220ms)
+  // Smooth fade-in & slide-up page transition coordinator (instant clean mount/unmount for AR camera)
   const handleNavigate = (page, options = {}) => {
     if (page === 'challenge-lab') {
       setChallengeTab(options?.tab || 'hub');
@@ -58,15 +60,35 @@ export default function App() {
       setSelectedArTargetId(options.targetId);
     }
     if (page === currentPage && !options?.tab && !options?.targetId) return;
-    setIsTransitioning(true);
 
-    setTimeout(() => {
+    if (navTimerRef.current) {
+      clearTimeout(navTimerRef.current);
+      navTimerRef.current = null;
+    }
+
+    if (currentPage !== 'webar' && currentPage !== 'ar-detail') {
+      setPreviousPage(currentPage);
+    }
+
+    // Immediate switch when entering or leaving fullscreen WebAR to avoid camera/layout transition glitches
+    if (page === 'webar' || currentPage === 'webar') {
+      setCurrentPage(page);
+      setDisplayPage(page);
+      setIsTransitioning(false);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      mainRef.current?.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+
+    setIsTransitioning(true);
+    navTimerRef.current = setTimeout(() => {
       setCurrentPage(page);
       setDisplayPage(page);
       window.scrollTo({ top: 0, behavior: 'instant' });
       mainRef.current?.scrollTo({ top: 0, behavior: 'instant' });
       setIsTransitioning(false);
-    }, 200);
+      navTimerRef.current = null;
+    }, 180);
   };
 
   const handleSelectLaptop = (laptopId) => {
@@ -105,7 +127,7 @@ export default function App() {
         className={
           isFullscreenAR
             ? 'flex-1 relative z-50 overflow-hidden'
-            : 'flex-1 flex flex-col relative z-10 overflow-y-auto overflow-x-hidden lg:overflow-hidden'
+            : 'flex-1 flex flex-col relative z-10 overflow-y-auto overflow-x-hidden'
         }
       >
         {displayPage === 'landing' && (
@@ -146,7 +168,10 @@ export default function App() {
         )}
 
         {displayPage === 'webar' && (
-          <WebARPage onNavigate={handleNavigate} />
+          <WebARPage
+            onNavigate={handleNavigate}
+            onBack={() => handleNavigate(previousPage || 'landing')}
+          />
         )}
 
         {displayPage === 'ar-detail' && (

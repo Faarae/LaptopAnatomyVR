@@ -8,6 +8,8 @@ import {
   Plus,
   QrCode,
   RefreshCw,
+  RotateCcw,
+  RotateCw,
   Volume2,
   X,
 } from 'lucide-react';
@@ -21,14 +23,14 @@ import { playSuccessChime } from '../../utils/soundEffects';
  * - Informasi objek TIDAK langsung ditampilkan otomatis saat terdeteksi:
  *   pengguna menekan tombol Information untuk membuka ARDetailPage tersendiri
  */
-export default function WebARPage({ onNavigate }) {
+export default function WebARPage({ onNavigate, onBack }) {
   const containerRef = useRef(null);
   const iframeRef = useRef(null);
 
   const [selectedTargetIdx, setSelectedTargetIdx] = useState(0);
   const [detectedTargetIdx, setDetectedTargetIdx] = useState(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [autoRotate, setAutoRotate] = useState(true);
+  const [autoRotate, setAutoRotate] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [currentScale, setCurrentScale] = useState(1.0);
   const [showMarkersModal, setShowMarkersModal] = useState(false);
@@ -80,8 +82,29 @@ export default function WebARPage({ onNavigate }) {
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      // Ensure camera stream & TTS are stopped cleanly whenever leaving AR page
+      sendToIframe('stopAR');
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    };
   }, []);
+
+  const handleExitAR = (targetPage = null, options = {}) => {
+    sendToIframe('stopAR');
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+    if (targetPage) {
+      onNavigate?.(targetPage, options);
+    } else if (onBack) {
+      onBack();
+    } else {
+      onNavigate?.('landing');
+    }
+  };
 
   const toggleFullscreen = () => {
     if (!containerRef.current) return;
@@ -93,7 +116,7 @@ export default function WebARPage({ onNavigate }) {
   };
 
   const handleOpenInfo = () => {
-    onNavigate?.('ar-detail', { targetId: activeTarget.id });
+    handleExitAR('ar-detail', { targetId: activeTarget.id });
   };
 
   return (
@@ -149,7 +172,7 @@ export default function WebARPage({ onNavigate }) {
         {/* Tombol Back */}
         <button
           type="button"
-          onClick={() => onNavigate?.('landing')}
+          onClick={() => handleExitAR()}
           className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-white border border-white/15 backdrop-blur-md text-xs font-sans font-semibold shadow-lg active:scale-95 transition-all cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -210,6 +233,26 @@ export default function WebARPage({ onNavigate }) {
         </div>
       </div>
 
+      {/* 2B. COMPACT COMPONENT NAME CALLOUT BOX (Separate from Information button, shown when marker detected) */}
+      {detectedTarget && (
+        <div className="absolute top-16 sm:top-20 left-3 sm:left-5 z-20 pointer-events-none animate-fade-slide-up">
+          <div className="pointer-events-auto max-w-[230px] sm:max-w-[270px] rounded-2xl bg-slate-900/85 border border-emerald-400/60 backdrop-blur-md px-3.5 py-2.5 shadow-xl">
+            <div className="flex items-center gap-1.5 mb-0.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-300">
+                {detectedTarget.code} • {detectedTarget.shortLabel}
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm font-display font-bold text-white leading-snug">
+              {detectedTarget.name}
+            </p>
+            <p className="text-[11px] text-slate-300 font-sans leading-tight mt-0.5">
+              {detectedTarget.category}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* 3. BOTTOM MINIMAL FLOATING CONTROLS (Tombol Information + Kontrol 3D Ringkas) */}
       <div className="absolute bottom-5 inset-x-3 sm:inset-x-5 z-20 flex flex-col sm:flex-row items-center justify-between gap-3 pointer-events-none">
         {/* Compact 3D Manipulation Dock */}
@@ -225,7 +268,7 @@ export default function WebARPage({ onNavigate }) {
           <button
             type="button"
             onClick={() => sendToIframe('resetScale')}
-            title="Reset Ukuran (1.0x)"
+            title="Reset Ukuran & Rotasi (1.0x)"
             className="px-2 py-1.5 rounded-lg text-[11px] font-mono font-bold text-slate-200 hover:text-white hover:bg-white/10 active:scale-90 transition-all cursor-pointer"
           >
             {currentScale.toFixed(1)}x
@@ -243,11 +286,29 @@ export default function WebARPage({ onNavigate }) {
 
           <button
             type="button"
+            onClick={() => sendToIframe('rotLeft')}
+            title="Putar Kiri"
+            className="p-2 rounded-lg text-slate-200 hover:text-white hover:bg-white/10 active:scale-90 transition-all cursor-pointer"
+          >
+            <RotateCcw className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => sendToIframe('rotRight')}
+            title="Putar Kanan"
+            className="p-2 rounded-lg text-slate-200 hover:text-white hover:bg-white/10 active:scale-90 transition-all cursor-pointer"
+          >
+            <RotateCw className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
             onClick={() => sendToIframe('toggleAutoRotate')}
-            title="Putar 360°"
+            title={autoRotate ? 'Hentikan Putar 360°' : 'Putar Otomatis 360°'}
             className={`p-2 rounded-lg transition-all active:scale-90 cursor-pointer ${
               autoRotate
-                ? 'bg-violet-600 text-white'
+                ? 'bg-emerald-600 text-white'
                 : 'text-slate-200 hover:text-white hover:bg-white/10'
             }`}
           >

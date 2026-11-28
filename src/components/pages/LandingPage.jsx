@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Trophy } from 'lucide-react';
+import { PrimaryButton, SecondaryButton } from '../common/UIPrimitives';
 
 /**
  * PAGE 1 — LANDING PAGE: LAPTOP ANATOMY EDUCATION
@@ -60,47 +61,50 @@ export default function LandingPage({ onNavigate }) {
       {/* 2. LEFT COLUMN: FOCUSED HERO CONTENT & CTA HIERARCHY */}
       <div className="relative z-10 max-w-2xl w-full flex flex-col items-start text-left my-auto">
         
-        {/* Plain Text Eyebrow (No Capsule Pill) */}
-        <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-700 mb-3">
-          Media Belajar Perangkat Keras • VR • AR • Challenge
-        </p>
-
         {/* Main Headline */}
         <h1 className="text-3xl sm:text-5xl lg:text-[3.5rem] font-bold font-display tracking-tight text-slate-900 leading-[1.12] mb-4 sm:mb-5">
           Belajar Anatomi<br />
           Komponen Laptop via<br />
-          <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-violet-600 bg-clip-text text-transparent">
+          <span className="text-emerald-600">
             VR, AR &amp; Challenge
           </span>
         </h1>
 
         {/* Structured Short Description */}
         <p className="text-sm sm:text-base text-slate-600 font-sans leading-relaxed max-w-lg mb-7 sm:mb-8">
-          Jelajahi ruang virtual 3D dengan 3 meja kategori laptop, pindai komponen lewat kamera <strong className="text-violet-700">AR Fullscreen</strong>, dan uji pemahamanmu di <strong className="text-amber-600">Challenge Lab</strong>.
+          Jelajahi ruang virtual 3D dengan 3 meja kategori laptop, pindai komponen lewat kamera AR fullscreen, dan uji pemahamanmu di Challenge Arena.
         </p>
 
-        {/* Simplified CTA Hierarchy: 1 Primary (Emerald) + 1 Secondary (Outline) */}
+        {/* Simplified CTA Hierarchy: Primary (VR) + Secondary (AR) + Clean Challenge Arena link */}
         <div className="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4 w-full sm:w-auto">
-          <button
-            type="button"
+          <PrimaryButton
             onClick={() => onNavigate('vr-room')}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-display font-semibold text-sm shadow-md shadow-emerald-600/20 hover:shadow-lg hover:shadow-emerald-500/30 active:scale-95 transition-all duration-200 group cursor-pointer"
+            className="w-full sm:w-auto px-7 py-3.5 group"
           >
-            <span>Masuk Ruang VR 3D</span>
+            <span>Jelajahi VR 3D</span>
             <ArrowRight
               strokeWidth={2}
               className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
             />
-          </button>
+          </PrimaryButton>
 
-          <button
-            type="button"
+          <SecondaryButton
             onClick={() => onNavigate('webar')}
-            className="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 rounded-lg bg-white hover:bg-violet-50/60 text-slate-700 hover:text-violet-700 font-display font-semibold text-sm border border-slate-300 hover:border-violet-400 hover:shadow-lg hover:shadow-violet-500/15 active:scale-95 transition-all duration-200 cursor-pointer"
+            className="w-full sm:w-auto px-7 py-3.5"
           >
-            <span>Buka Kamera AR</span>
-          </button>
+            <span>Jelajahi Kamera AR</span>
+          </SecondaryButton>
         </div>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('challenge-lab', { tab: 'hub' })}
+          className="mt-5 inline-flex items-center gap-2 text-xs sm:text-sm font-display font-semibold text-emerald-700 hover:text-emerald-600 transition-colors group cursor-pointer"
+        >
+          <Trophy className="w-4 h-4 text-emerald-600" />
+          <span>Uji kemampuan di Challenge Arena (6 Permainan)</span>
+          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+        </button>
 
       </div>
 

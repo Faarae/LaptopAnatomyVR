@@ -128,6 +128,10 @@ export default function HardwareIdentificationGame({
   const [selectedOpt, setSelectedOpt] = useState(null);
   const [isAnswered, setIsAnswered] = useState(false);
   const [totalScore, setTotalScore] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [wrongCount, setWrongCount] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [maxCombo, setMaxCombo] = useState(0);
   const [viewMode, setViewMode] = useState('3d');
 
   const curMission = IDENTIFICATION_MISSIONS[missionIndex];
@@ -140,10 +144,16 @@ export default function HardwareIdentificationGame({
     if (opt.correct) {
       playSuccessChime();
       const points = 100;
+      const nextCombo = combo + 1;
       setTotalScore((prev) => prev + points);
+      setCorrectCount((prev) => prev + 1);
+      setCombo(nextCombo);
+      setMaxCombo((prev) => Math.max(prev, nextCombo));
       onScoreChange?.(points);
     } else {
       playErrorSfx();
+      setWrongCount((prev) => prev + 1);
+      setCombo(0);
     }
   };
 
@@ -156,10 +166,14 @@ export default function HardwareIdentificationGame({
       setViewMode('3d');
       onStepChange?.(nextIdx + 1);
     } else {
+      const accuracyNum = Math.round((correctCount / IDENTIFICATION_MISSIONS.length) * 100);
       onComplete?.({
         score: totalScore,
-        accuracy: '100%',
-        timeSpent: '01:15',
+        accuracy: `${accuracyNum}%`,
+        accuracyNum,
+        correctCount,
+        wrongCount,
+        maxCombo,
       });
     }
   };

@@ -1,20 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { Volume2, VolumeX, Info } from 'lucide-react';
+import { ArrowLeft, Volume2, VolumeX, Info } from 'lucide-react';
 import { isSfxMuted, toggleSfxMuted, subscribeSfxMute } from '../../utils/soundEffects';
 
 /**
- * GameShell — Structured Challenge Workspace Header & Container
- * - Standardizes radii to rounded-lg / rounded-xl (no capsule pills)
- * - Features smooth count-up score animation & built-in SFX Mute/Unmute toggle
+ * GameShell — Clean Focused Challenge Workspace Bar
  */
 export default function GameShell({
-  title = "CHALLENGE",
-  mission = "01 / 05",
+  title = 'Challenge',
   score = 0,
   scoreDelta = 0,
   currentStep = 1,
   totalSteps = 4,
-  hintText = "",
+  hintText = '',
   onBackToHub,
   children,
 }) {
@@ -27,7 +24,6 @@ export default function GameShell({
     return subscribeSfxMute((muted) => setSfxMutedState(muted));
   }, []);
 
-  // Count-up animation on score change
   useEffect(() => {
     if (displayScore === score) return;
     const diff = score - displayScore;
@@ -51,117 +47,92 @@ export default function GameShell({
     }
   }, [scoreDelta, score]);
 
+  const progressPct = Math.min(100, Math.round((currentStep / Math.max(totalSteps, 1)) * 100));
+
   return (
     <div className="w-full max-w-5xl mx-auto flex flex-col justify-between select-none relative animate-fade-slide-up">
-      
-      {/* 1. INTEGRATED STATUS & MISSION CONTROL BAR */}
-      <div className="rounded-xl bg-white border border-slate-200 p-3.5 mb-4 flex flex-wrap items-center justify-between gap-4 shadow-xs">
-        
-        {/* Left: Back to Briefing */}
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onBackToHub}
-            className="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 active:scale-95 transition-all text-xs font-medium cursor-pointer"
-          >
-            ← Panduan Misi
-          </button>
-        </div>
+      {/* 1. CLEAN ACTIVITY TOP BAR */}
+      <div className="rounded-2xl bg-white border border-slate-200/90 px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+        {/* Left: Back to Challenge Zone */}
+        <button
+          type="button"
+          onClick={onBackToHub}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 active:scale-95 transition-all text-xs font-semibold cursor-pointer"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Kembali ke Challenge</span>
+        </button>
 
-        {/* Center: Mission Progress Bar */}
-        <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-1.5">
-          <span className="font-mono text-xs font-bold text-slate-900 tracking-wider uppercase">
+        {/* Center: Title & Progress Bar */}
+        <div className="flex items-center gap-3">
+          <span className="font-display text-sm font-bold text-slate-900">
             {title}
           </span>
-          
-          <span className="text-[11px] font-mono text-slate-400">
-            {mission}
-          </span>
-
-          {/* Segmented progress blocks */}
-          <div className="flex items-center gap-1.5">
-            {Array.from({ length: totalSteps }).map((_, idx) => (
-              <div
-                key={idx}
-                className={`w-4 sm:w-5 h-1.5 rounded-xs transition-all duration-300 ${
-                  idx < currentStep
-                    ? 'bg-emerald-600'
-                    : idx === currentStep - 1
-                    ? 'bg-amber-500'
-                    : 'bg-slate-200'
-                }`}
-              />
-            ))}
+          <div className="w-24 sm:w-32 h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div
+              className="h-full bg-emerald-600 rounded-full transition-all duration-300"
+              style={{ width: `${progressPct}%` }}
+            />
           </div>
+          <span className="text-xs font-mono text-slate-500">
+            {currentStep}/{totalSteps}
+          </span>
         </div>
 
-        {/* Right: Live Animated Count-Up Score, Hint & Audio Controls */}
+        {/* Right: Score, Hint & Audio */}
         <div className="flex items-center gap-2">
-          {/* Structured Score Readout with Count-Up */}
-          <div className="relative flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 font-mono text-xs font-bold">
-            <span className="text-slate-400 font-normal">SKOR:</span>
-            <span className="text-emerald-700">{String(displayScore).padStart(4, '0')}</span>
-
+          <div className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 font-mono text-xs font-bold">
+            <span>{displayScore} XP</span>
             {showDelta && (
-              <div className="absolute -bottom-7 right-0 text-[11px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-300 shadow-sm animate-bounce">
+              <div className="absolute -bottom-7 right-0 text-[11px] font-mono font-bold text-emerald-700 bg-white px-2 py-0.5 rounded-lg border border-emerald-300 shadow-sm animate-bounce">
                 +{scoreDelta} XP
               </div>
             )}
           </div>
 
-          {/* Hint Trigger Button */}
           {hintText && (
             <button
               type="button"
               onClick={() => setShowHint((prev) => !prev)}
-              className={`px-3 py-1.5 rounded-lg border text-xs font-medium active:scale-90 transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-xl border text-xs font-semibold active:scale-95 transition-all cursor-pointer inline-flex items-center gap-1.5 ${
                 showHint
-                  ? 'bg-slate-900 border-slate-900 text-white'
+                  ? 'bg-emerald-600 border-emerald-600 text-white'
                   : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
               }`}
             >
-              <Info strokeWidth={1.75} className="w-3.5 h-3.5" />
+              <Info className="w-3.5 h-3.5" />
               <span>Petunjuk</span>
             </button>
           )}
 
-          {/* SFX Mute/Unmute Toggle */}
           <button
             type="button"
             data-no-sfx="true"
             onClick={() => setSfxMutedState(toggleSfxMuted())}
-            title={sfxMuted ? 'Aktifkan Suara (SFX)' : 'Matikan Suara (SFX)'}
-            className={`p-1.5 rounded-lg border transition-all active:scale-90 cursor-pointer ${
+            title={sfxMuted ? 'Aktifkan Suara' : 'Matikan Suara'}
+            className={`p-2 rounded-xl border transition-all active:scale-95 cursor-pointer ${
               sfxMuted
                 ? 'bg-slate-100 border-slate-200 text-slate-400'
-                : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                : 'bg-white border-slate-200 text-emerald-700 hover:bg-emerald-50'
             }`}
           >
-            {sfxMuted ? (
-              <VolumeX strokeWidth={1.75} className="w-4 h-4" />
-            ) : (
-              <Volume2 strokeWidth={1.75} className="w-4 h-4" />
-            )}
+            {sfxMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
           </button>
         </div>
-
       </div>
 
-      {/* 2. HINT PANEL */}
+      {/* 2. HINT CARD */}
       {showHint && hintText && (
-        <div className="relative z-30 w-full max-w-2xl mx-auto mb-4 animate-fade-slide-up">
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs font-sans text-slate-700 leading-relaxed">
-            <strong className="text-slate-900 font-semibold mr-1.5">Petunjuk Teknis:</strong>
+        <div className="w-full max-w-2xl mx-auto mb-4 animate-fade-slide-up">
+          <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm font-sans text-slate-700 leading-relaxed">
+            <strong className="text-emerald-800 font-semibold mr-1.5">Petunjuk:</strong>
             {hintText}
           </div>
         </div>
       )}
 
       {/* 3. MAIN CHALLENGE VIEWPORT */}
-      <div className="w-full flex-1">
-        {children}
-      </div>
-
+      <div className="w-full flex-1">{children}</div>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import Motherboard3DViewer from '../3d/Motherboard3DViewer';
 import { GAMING_MOTHERBOARD_PINS } from '../../data/gamingMotherboardData';
+import { playSuccessChime, playErrorSfx } from '../../utils/soundEffects';
 
 /**
  * FindComponentGame
@@ -81,6 +82,9 @@ export default function FindComponentGame({ onScoreChange, onComplete, onStepCha
   const [shakeWrong, setShakeWrong] = useState(false);
   const [wrongFeedback, setWrongFeedback] = useState(null);
   const [totalScore, setTotalScore] = useState(0);
+  const [wrongCount, setWrongCount] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [maxCombo, setMaxCombo] = useState(0);
 
   const curMission = missions[missionIndex];
 
@@ -88,12 +92,19 @@ export default function FindComponentGame({ onScoreChange, onComplete, onStepCha
     if (discovered) return;
 
     if (pin.pinNumber === curMission.targetPin) {
+      playSuccessChime();
       setDiscovered(true);
       setWrongFeedback(null);
+      const nextCombo = combo + 1;
+      setCombo(nextCombo);
+      setMaxCombo((prev) => Math.max(prev, nextCombo));
       const points = 100;
-      setTotalScore(prev => prev + points);
+      setTotalScore((prev) => prev + points);
       onScoreChange?.(points);
     } else {
+      playErrorSfx();
+      setWrongCount((prev) => prev + 1);
+      setCombo(0);
       setShakeWrong(true);
       setWrongFeedback(`Salah: Anda menekan Pin #${pin.pinNumber} (${pin.shortName}). Target yang dicari: ${curMission.targetName}!`);
       setTimeout(() => setShakeWrong(false), 700);
@@ -109,10 +120,15 @@ export default function FindComponentGame({ onScoreChange, onComplete, onStepCha
       onStepChange?.(nextIdx + 1);
     } else {
       // All missions discovered!
+      const totalAttempts = missions.length + wrongCount;
+      const accuracyNum = Math.round((missions.length / Math.max(1, totalAttempts)) * 100);
       onComplete?.({
         score: totalScore,
-        accuracy: "100%",
-        timeSpent: "01:20",
+        accuracy: `${accuracyNum}%`,
+        accuracyNum,
+        correctCount: missions.length,
+        wrongCount,
+        maxCombo,
       });
     }
   };

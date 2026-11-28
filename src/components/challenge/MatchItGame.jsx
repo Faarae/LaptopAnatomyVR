@@ -103,6 +103,9 @@ export default function MatchItGame({ onScoreChange, onComplete }) {
   const [selectedComp, setSelectedComp] = useState(null);
   const [selectedFunc, setSelectedFunc] = useState(null);
   const [shakeId, setShakeId] = useState(null);
+  const [wrongCount, setWrongCount] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [maxCombo, setMaxCombo] = useState(0);
 
   useEffect(() => {
     const shuffledPool = [...ALL_COMPONENTS_POOL].sort(() => Math.random() - 0.5);
@@ -122,6 +125,9 @@ export default function MatchItGame({ onScoreChange, onComplete }) {
     setSelectedComp(null);
     setSelectedFunc(null);
     setShakeId(null);
+    setWrongCount(0);
+    setCombo(0);
+    setMaxCombo(0);
   }, [roundSeed]);
 
   const handleSelectComp = (compId) => {
@@ -149,22 +155,35 @@ export default function MatchItGame({ onScoreChange, onComplete }) {
     if (compObj && compObj.matchId === funcId) {
       playSuccessChime();
       const newPairs = { ...matchedPairs, [compId]: funcId };
+      const nextCombo = combo + 1;
+      const nextMaxCombo = Math.max(maxCombo, nextCombo);
+
       setMatchedPairs(newPairs);
+      setCombo(nextCombo);
+      setMaxCombo(nextMaxCombo);
       setSelectedComp(null);
       setSelectedFunc(null);
       onScoreChange?.(100);
 
       if (Object.keys(newPairs).length === components.length) {
+        const totalAttempts = components.length + wrongCount;
+        const accuracyNum = Math.round((components.length / Math.max(1, totalAttempts)) * 100);
+        const finalScore = Math.max(100, components.length * 100 - wrongCount * 20);
         setTimeout(() => {
           onComplete?.({
-            score: 400,
-            accuracy: '100%',
-            timeSpent: '00:38',
+            score: finalScore,
+            accuracy: `${accuracyNum}%`,
+            accuracyNum,
+            correctCount: components.length,
+            wrongCount,
+            maxCombo: nextMaxCombo,
           });
-        }, 800);
+        }, 700);
       }
     } else {
       playErrorSfx();
+      setWrongCount((prev) => prev + 1);
+      setCombo(0);
       setShakeId(`${compId}-${funcId}`);
       setTimeout(() => {
         setSelectedComp(null);
@@ -426,6 +445,11 @@ export default function MatchItGame({ onScoreChange, onComplete }) {
         <div className="flex items-center gap-2 font-mono text-xs text-emerald-700 font-bold">
           <span className="w-2 h-2 rounded-xs bg-emerald-500" />
           <span>{Object.keys(matchedPairs).length} DARI 4 TERHUBUNG</span>
+          {combo > 1 && (
+            <span className="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-bold">
+              STREAK ×{combo}
+            </span>
+          )}
         </div>
 
         <button

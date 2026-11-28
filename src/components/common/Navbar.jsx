@@ -191,11 +191,11 @@ export default function Navbar({ currentPage, onNavigate }) {
                 />
               </button>
 
-              {/* Popover Mega-Menu Edukasi VR */}
+              {/* Popover Menu Edukasi VR */}
               <div
                 className={`
-                  absolute top-full left-0 mt-2.5 w-80 sm:w-88 rounded-xl backdrop-blur-md bg-white/95 border border-slate-200/80 shadow-2xl p-3 z-50
-                  transition-all duration-200 ease-out origin-top-left
+                  absolute top-full left-0 mt-2 w-72 rounded-2xl bg-white border border-slate-200 shadow-lg p-2 z-50
+                  transition-all duration-150 ease-out origin-top-left
                   ${
                     openDropdown === 'explore'
                       ? 'opacity-100 translate-y-0 pointer-events-auto'
@@ -203,34 +203,25 @@ export default function Navbar({ currentPage, onNavigate }) {
                   }
                 `}
               >
-                <div className="px-2 pb-2 mb-1.5 border-b border-slate-100 flex items-center justify-between">
-                  <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400">
-                    MODUL 01 • EDUKASI VR
-                  </span>
-                  <span className="text-[11px] font-mono font-semibold text-emerald-600">
-                    3D WebGL 60 FPS
-                  </span>
-                </div>
-
                 <div className="space-y-1">
                   <button
                     type="button"
                     onClick={() => handleNavClick('vr-room')}
-                    className={`group w-full p-2.5 rounded-lg text-left transition-all duration-150 flex items-start gap-3 cursor-pointer hover:bg-emerald-50/50 hover:translate-x-1 ${
+                    className={`group w-full p-2.5 rounded-xl text-left transition-all duration-150 flex items-start gap-3 cursor-pointer hover:bg-emerald-50/60 ${
                       currentPage === 'laptop-selection' || currentPage === 'vr-room' || currentPage === 'laptop-detail'
-                        ? 'bg-emerald-50/70 border border-emerald-200'
+                        ? 'bg-emerald-50 border border-emerald-200'
                         : 'border border-transparent'
                     }`}
                   >
-                    <span className="w-7 h-7 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                    <span className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 transition-colors">
                       01
                     </span>
                     <div className="flex-1 min-w-0">
-                      <div className="font-display font-bold text-xs sm:text-sm text-slate-900 group-hover:text-emerald-700 transition-colors">
+                      <div className="font-display font-semibold text-sm text-slate-900 group-hover:text-emerald-700 transition-colors">
                         Ruang Virtual 3D
                       </div>
                       <p className="text-xs text-slate-500 font-sans mt-0.5 leading-snug">
-                        Jelajahi 3 meja laptop dengan navigasi WASD
+                        Jelajahi 3 meja laptop dengan WASD
                       </p>
                     </div>
                   </button>
@@ -238,21 +229,21 @@ export default function Navbar({ currentPage, onNavigate }) {
                   <button
                     type="button"
                     onClick={() => handleNavClick('component-library')}
-                    className={`group w-full p-2.5 rounded-lg text-left transition-all duration-150 flex items-start gap-3 cursor-pointer hover:bg-violet-50/50 hover:translate-x-1 ${
+                    className={`group w-full p-2.5 rounded-xl text-left transition-all duration-150 flex items-start gap-3 cursor-pointer hover:bg-emerald-50/60 ${
                       currentPage === 'component-library'
-                        ? 'bg-violet-50/70 border border-violet-200'
+                        ? 'bg-emerald-50 border border-emerald-200'
                         : 'border border-transparent'
                     }`}
                   >
-                    <span className="w-7 h-7 rounded-md bg-violet-50 border border-violet-200 text-violet-700 group-hover:bg-violet-600 group-hover:text-white group-hover:border-violet-600 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                    <span className="w-7 h-7 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 transition-colors">
                       02
                     </span>
                     <div className="flex-1 min-w-0">
-                      <div className="font-display font-bold text-xs sm:text-sm text-slate-900 group-hover:text-violet-700 transition-colors">
+                      <div className="font-display font-semibold text-sm text-slate-900 group-hover:text-emerald-700 transition-colors">
                         Katalog Komponen 3D
                       </div>
                       <p className="text-xs text-slate-500 font-sans mt-0.5 leading-snug">
-                        Inspeksi 8 modul perangkat keras dan foto fisik asli
+                        Lihat 8 komponen laptop &amp; foto asli
                       </p>
                     </div>
                   </button>
@@ -286,11 +277,11 @@ export default function Navbar({ currentPage, onNavigate }) {
                 />
               </button>
 
-              {/* Mega-Menu Popover Challenge (w-88 to w-96) */}
+              {/* Clean Dropdown Menu Challenge */}
               <div
                 className={`
-                  absolute top-full right-0 lg:left-0 mt-2.5 w-88 sm:w-96 rounded-xl backdrop-blur-md bg-white/95 border border-slate-200/80 shadow-2xl p-3 z-50
-                  transition-all duration-200 ease-out origin-top
+                  absolute top-full right-0 lg:left-0 mt-2 w-80 rounded-2xl bg-white border border-slate-200 shadow-lg p-2.5 z-50
+                  transition-all duration-150 ease-out origin-top
                   ${
                     openDropdown === 'challenge'
                       ? 'opacity-100 translate-y-0 pointer-events-auto'
@@ -301,45 +292,38 @@ export default function Navbar({ currentPage, onNavigate }) {
                 <button
                   type="button"
                   onClick={() => handleNavClick('challenge-lab', { tab: 'hub' })}
-                  className="group w-full p-3 rounded-lg text-left bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-600/20 transition-all duration-150 flex items-center justify-between mb-2 cursor-pointer active:scale-[0.99]"
+                  className="group w-full p-3 rounded-xl text-left bg-emerald-600 hover:bg-emerald-500 text-white shadow-2xs transition-all duration-150 flex items-center justify-between mb-2 cursor-pointer active:scale-[0.99]"
                 >
                   <div>
-                    <span className="font-display font-bold text-xs sm:text-sm block">
-                      Challenge Lab Hub
+                    <span className="font-display font-bold text-sm block">
+                      Challenge Arena
                     </span>
-                    <span className="text-[11px] text-emerald-50 font-sans">
-                      Pusat kendali 6 misi evaluasi &amp; simulasi perakitan 3D
+                    <span className="text-xs text-emerald-50 font-sans">
+                      Pilih 6 aktivitas belajar interaktif
                     </span>
                   </div>
                   <ArrowRight className="w-4 h-4 text-white transition-transform duration-150 group-hover:translate-x-1 shrink-0" />
                 </button>
 
-                <div className="space-y-1 pt-1 border-t border-slate-100">
+                <div className="space-y-0.5 pt-1 border-t border-slate-100">
                   {challengeMissions.map((game) => (
                     <button
                       key={game.id}
                       type="button"
                       onClick={() => handleNavClick('challenge-lab', { tab: game.id })}
-                      className="w-full p-2 rounded-lg text-left hover:bg-slate-50 hover:translate-x-1 transition-all duration-150 flex items-center gap-3 cursor-pointer group"
+                      className="w-full p-2 rounded-xl text-left hover:bg-slate-50 transition-all duration-150 flex items-center gap-2.5 cursor-pointer group"
                     >
-                      <span
-                        className={`w-6 h-6 rounded-md border font-mono text-[11px] font-bold flex items-center justify-center shrink-0 transition-colors ${game.badgeClass}`}
-                      >
+                      <span className="w-6 h-6 rounded-md bg-slate-100 border border-slate-200 text-slate-600 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 font-mono text-[11px] font-bold flex items-center justify-center shrink-0 transition-colors">
                         {game.num}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between">
-                          <span className="font-display font-bold text-xs text-slate-900 group-hover:text-emerald-700 transition-colors">
-                            {game.title}
-                          </span>
-                          <span className="text-[10px] font-mono font-bold text-amber-600">
-                            {game.xp}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-slate-500 font-sans truncate">
-                          {game.desc}
-                        </p>
+                        <span className="font-display font-semibold text-xs text-slate-800 group-hover:text-emerald-700 transition-colors block truncate">
+                          {game.title}
+                        </span>
                       </div>
+                      <span className="text-[10px] font-mono font-semibold text-emerald-700">
+                        {game.xp}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -455,9 +439,9 @@ export default function Navbar({ currentPage, onNavigate }) {
                   <button
                     type="button"
                     onClick={() => handleNavClick('component-library')}
-                    className="w-full text-left text-xs font-sans font-semibold text-slate-800 hover:text-violet-700 py-2 px-2.5 rounded-md flex items-center gap-2.5 active:bg-violet-50"
+                    className="w-full text-left text-xs font-sans font-semibold text-slate-800 hover:text-emerald-700 py-2 px-2.5 rounded-md flex items-center gap-2.5 active:bg-emerald-50"
                   >
-                    <span className="w-6 h-6 rounded-md bg-violet-100 text-violet-700 font-mono text-[10px] font-bold flex items-center justify-center shrink-0">
+                    <span className="w-6 h-6 rounded-md bg-emerald-100 text-emerald-700 font-mono text-[10px] font-bold flex items-center justify-center shrink-0">
                       02
                     </span>
                     <span>Katalog Komponen 3D</span>
@@ -500,7 +484,7 @@ export default function Navbar({ currentPage, onNavigate }) {
                     onClick={() => handleNavClick('challenge-lab', { tab: 'hub' })}
                     className="w-full text-left text-xs font-display font-bold text-white bg-emerald-600 py-2.5 px-3 rounded-lg flex items-center justify-between shadow-2xs"
                   >
-                    <span>Challenge Lab Hub</span>
+                    <span>Challenge Arena</span>
                     <span>→</span>
                   </button>
                   {challengeMissions.map((game) => (
@@ -516,7 +500,7 @@ export default function Navbar({ currentPage, onNavigate }) {
                         </span>
                         <span className="font-semibold">{game.title}</span>
                       </div>
-                      <span className="text-[10px] font-mono text-amber-600 font-bold">{game.xp}</span>
+                      <span className="text-[10px] font-mono text-emerald-700 font-bold">{game.xp}</span>
                     </button>
                   ))}
                 </div>

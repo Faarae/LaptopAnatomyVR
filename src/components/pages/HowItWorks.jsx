@@ -1,370 +1,360 @@
-import React, { useState } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
-import Component3DViewer from '../3d/Component3DViewer';
+import React, { useState, useRef } from 'react';
+import {
+  ArrowRight,
+  Box,
+  Camera,
+  CheckCircle2,
+  Compass,
+  Eye,
+  Info,
+  Keyboard,
+  Lightbulb,
+  MousePointerClick,
+  ScanLine,
+  Smartphone,
+  Sparkles,
+  Sun,
+  Monitor,
+} from 'lucide-react';
+import { AppFooter, PageHeader, PrimaryButton, SecondaryButton, SectionHeader } from '../common/UIPrimitives';
 
-const WORKFLOW_STEPS = [
+const AR_STEPS = [
+  { num: '1', icon: Smartphone, title: 'Buka Edukasi AR', desc: 'Pilih menu Edukasi AR pada navigasi.' },
+  { num: '2', icon: Camera, title: 'Izinkan Kamera', desc: 'Berikan izin akses kamera pada browser.' },
+  { num: '3', icon: ScanLine, title: 'Arahkan ke Marker', desc: 'Bidik kartu marker CPU, RAM, atau SSD.' },
+  { num: '4', icon: Sparkles, title: 'Lihat Objek 3D', desc: 'Model 3D muncul langsung di atas marker.' },
+  { num: '5', icon: Info, title: 'Tekan Information', desc: 'Buka halaman detail komponen kapan saja.' },
+];
+
+const VR_STEPS = [
+  { num: '1', icon: Box, title: 'Buka Edukasi VR', desc: 'Pilih Ruang Virtual 3D dari menu utama.' },
+  { num: '2', icon: Compass, title: 'Masuk Ruang Virtual', desc: 'Lihat 3 meja kayu kategori laptop di depanmu.' },
+  { num: '3', icon: Keyboard, title: 'Bergerak dengan Keyboard', desc: 'Tekan W A S D untuk berjalan mendekati meja.' },
+  { num: '4', icon: Eye, title: 'Dekati Meja Laptop', desc: 'Pilih meja Gaming, Creator, atau Productivity.' },
+  { num: '5', icon: MousePointerClick, title: 'Pilih Komponen 3D', desc: 'Klik pin komponen yang ingin dipelajari.' },
+  { num: '6', icon: Info, title: 'Baca Informasi', desc: 'Lihat fungsi singkat atau tonton video YouTube.' },
+];
+
+const LEARNING_TIPS = [
   {
-    id: 'step-1',
-    num: '01',
-    pillar: 'PILAR 01 • RUANG VIRTUAL VR',
-    title: 'Jelajahi Ruang Virtual 3D & 3 Meja Kayu',
-    subtitle: 'Navigasi WASD untuk mendekati meja Gaming, Creator, & Productivity',
-    theme: 'emerald',
-    threeType: 'motherboard',
-    targetPage: 'vr-room',
-    ctaLabel: 'Masuk Ruang Virtual 3D',
-    summary:
-      'Masuki ruangan virtual 3D modern dengan 3 meja kayu berbeda kategori laptop. Gunakan tombol keyboard W A S D untuk berjalan mendekati meja dan klik komponen di atasnya.',
-    actions: [
-      'Gunakan W A S D untuk berjalan dan Drag Mouse untuk melihat sekitar ruangan.',
-      'Dekati salah satu meja (Gaming, Creator, Productivity) dan klik Explore Laptop.',
-      'Klik pin komponen 3D untuk membuka ringkasan fungsi atau tonton video YouTube.',
-    ],
-    metrics: [
-      { label: 'Meja Virtual', value: '3 Kategori Laptop' },
-      { label: 'Kontrol Jalan', value: 'WASD + Mouse' },
-      { label: 'Video Belajar', value: 'Terintegrasi YouTube' },
-    ],
+    icon: Monitor,
+    title: 'Gunakan Layar Lega untuk VR',
+    desc: 'Ruang virtual 3D paling nyaman dijelajahi menggunakan layar laptop atau desktop.',
   },
   {
-    id: 'step-2',
-    num: '02',
-    pillar: 'PILAR 01 • INSPEKSI KOMPONEN',
-    title: 'Inspeksi 10 Pin PCB & Katalog 3D',
-    subtitle: 'Visualisasi 3D interaktif, foto fisik riil, dan penjelasan singkat',
-    theme: 'teal',
-    threeType: 'cpu',
-    targetPage: 'component-library',
-    ctaLabel: 'Buka Katalog Komponen 3D',
-    summary:
-      'Pelajari anatomi komponen laptop secara ringkas dan visual. Bandingkan model 3D interaktif dengan foto fisik asli tanpa teks yang terlalu panjang.',
-    actions: [
-      'Klik Pin #01–#10 pada mode Bedah 360° untuk menyorot modul motherboard.',
-      'Beralih antara tampilan Model 3D Interaktif dan Foto Fisik Riil komponen.',
-      'Klik tombol Tonton Video untuk memperdalam materi lewat video YouTube.',
-    ],
-    metrics: [
-      { label: 'Titik Hotspot', value: '10 Pin Motherboard' },
-      { label: 'Ensiklopedia', value: '8 Komponen Utama' },
-      { label: 'Dokumentasi', value: '3D + Foto Asli' },
-    ],
+    icon: Sun,
+    title: 'Pencahayaan Baik untuk AR',
+    desc: 'Pastikan kartu marker cukup terang agar kamera cepat mengenali objek AR.',
   },
   {
-    id: 'step-3',
-    num: '03',
-    pillar: 'PILAR 02 • KAMERA AR FULLSCREEN',
-    title: 'Pindai Marker via Kamera WebAR Fullscreen',
-    subtitle: 'Fokus kamera penuh layar dengan tombol Information terpisah',
-    theme: 'violet',
-    threeType: 'ram',
-    targetPage: 'webar',
-    ctaLabel: 'Buka Kamera WebAR',
-    summary:
-      'Aktifkan kamera smartphone atau laptop dalam mode fullscreen untuk memindai kartu marker CPU, RAM, dan SSD. Tekan tombol Information saat ingin melihat halaman detail.',
-    actions: [
-      'Arahkan kamera fullscreen ke kartu marker CPU, RAM, atau SSD (jarak 20–35 cm).',
-      'Putar atau perbesar objek 3D AR langsung di atas marker tanpa panel yang menghalangi.',
-      'Tekan tombol Information di bawah layar untuk membuka halaman detail komponen.',
-    ],
-    metrics: [
-      { label: 'Mode Kamera', value: 'Fullscreen 100%' },
-      { label: 'Target Marker', value: 'CPU, RAM, SSD' },
-      { label: 'Detail Info', value: 'Halaman Terpisah' },
-    ],
-  },
-  {
-    id: 'step-4',
-    num: '04',
-    pillar: 'PILAR 03 • CHALLENGE LAB',
-    title: 'Uji Perakitan 3D & Evaluasi Diagnostik',
-    subtitle: '6 Misi Interaktif dengan Sistem Skor XP, Streak & Grade',
-    theme: 'amber',
-    threeType: 'ssd',
-    targetPage: 'challenge-lab',
-    ctaLabel: 'Masuk ke Arena Challenge Lab',
-    summary:
-      'Uji pemahaman teori dan ketangkasan spasial Anda melalui 6 mini-game interaktif: mulai dari perakitan soket motherboard 3D (Drag & Place) hingga kuis diagnostik berbatas waktu.',
-    actions: [
-      'Pilih salah satu dari 6 misi di Challenge Hub dan coba simulasi interaktif di panggung tengah.',
-      'Rakit CPU, RAM, dan NVMe SSD ke soket PCB 3D atau hubungkan fungsi komponen dengan laser.',
-      'Kumpulkan skor XP, pertahankan combo streak hingga 5x, dan raih peringkat Grade S.',
-    ],
-    metrics: [
-      { label: 'Jumlah Misi', value: '6 Tantangan 3D' },
-      { label: 'Reward Misi', value: 'Hingga +500 XP' },
-      { label: 'Evaluasi Akhir', value: 'Grade S / A / B / C' },
-    ],
+    icon: Lightbulb,
+    title: 'Eksplorasi & Uji Pemahaman',
+    desc: 'Setelah mengenal komponen, coba kuis dan perakitan di Challenge Arena.',
   },
 ];
 
-const STEP_THEMES = {
-  emerald: {
-    activeCard: 'bg-emerald-50/60 border-2 border-emerald-500 ring-2 ring-emerald-500/15 shadow-md',
-    numActive: 'bg-emerald-600 text-white',
-    numIdle: 'bg-emerald-50 border-emerald-200 text-emerald-700',
-    pillarText: 'text-emerald-700',
-    topBar: 'from-emerald-500 to-teal-500',
-    metricBox: 'bg-emerald-50/50 border-emerald-200/80 text-emerald-800',
-    btnClass: 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/20',
-  },
-  teal: {
-    activeCard: 'bg-teal-50/60 border-2 border-teal-500 ring-2 ring-teal-500/15 shadow-md',
-    numActive: 'bg-teal-600 text-white',
-    numIdle: 'bg-teal-50 border-teal-200 text-teal-700',
-    pillarText: 'text-teal-700',
-    topBar: 'from-teal-500 to-cyan-500',
-    metricBox: 'bg-teal-50/50 border-teal-200/80 text-teal-800',
-    btnClass: 'bg-teal-600 hover:bg-teal-500 shadow-teal-600/20',
-  },
-  violet: {
-    activeCard: 'bg-violet-50/60 border-2 border-violet-500 ring-2 ring-violet-500/15 shadow-md',
-    numActive: 'bg-violet-600 text-white',
-    numIdle: 'bg-violet-50 border-violet-200 text-violet-700',
-    pillarText: 'text-violet-700',
-    topBar: 'from-violet-500 to-purple-500',
-    metricBox: 'bg-violet-50/50 border-violet-200/80 text-violet-800',
-    btnClass: 'bg-violet-600 hover:bg-violet-500 shadow-violet-600/20',
-  },
-  amber: {
-    activeCard: 'bg-amber-50/60 border-2 border-amber-500 ring-2 ring-amber-500/15 shadow-md',
-    numActive: 'bg-amber-500 text-white',
-    numIdle: 'bg-amber-50 border-amber-200 text-amber-700',
-    pillarText: 'text-amber-700',
-    topBar: 'from-amber-500 to-orange-500',
-    metricBox: 'bg-amber-50/50 border-amber-200/80 text-amber-800',
-    btnClass: 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/20',
-  },
-};
-
 /**
- * PAGE 4 — PANDUAN & ALUR KERJA INTERAKTIF (HowItWorks)
- * - Interactive 4-Step Visual Learning Flow with live 3D Component Preview
- * - Uses the Bright Futuristic Lab Tritone Palette (Emerald, Teal, Violet, Amber/Gold)
- * - Zero-scroll 1-screen layout
+ * Halaman Panduan — Interactive Learning Guide
+ * Visual, ringkas, ramah pelajar dengan panduan AR, panduan VR + ilustrasi keyboard, dan tips belajar.
  */
 export default function HowItWorks({ onNavigate }) {
-  const [activeIdx, setActiveIdx] = useState(0);
+  const [activeGuide, setActiveGuide] = useState('ar'); // 'ar' | 'vr'
+  const detailSectionRef = useRef(null);
 
-  const curStep = WORKFLOW_STEPS[activeIdx] || WORKFLOW_STEPS[0];
-  const theme = STEP_THEMES[curStep.theme] || STEP_THEMES.emerald;
+  const handleSelectGuide = (mode) => {
+    setActiveGuide(mode);
+    detailSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
-    <div className="min-h-[calc(100dvh-3.75rem)] lg:h-[calc(100vh-3.75rem)] lg:max-h-[calc(100vh-3.75rem)] lg:overflow-hidden flex flex-col justify-between px-4 sm:px-8 lg:px-10 max-w-7xl mx-auto py-4 pb-10 lg:py-4 gap-4 lg:gap-0 select-none">
-      
-      {/* ─── 1. PAGE HEADER ─── */}
-      <div className="text-center shrink-0 pt-0.5 mb-1 sm:mb-2">
-        <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-700 mb-1">
-          Panduan Penggunaan • Alur Belajar Interaktif 4 Tahap
-        </p>
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-display text-slate-900 tracking-tight">
-          Cara Kerja Laptop Anatomy Education
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-600 font-sans mt-0.5 max-w-2xl mx-auto leading-relaxed">
-          Pilih salah satu dari 4 tahapan belajar untuk melihat simulasi 3D dan langkah praktis penggunaannya.
-        </p>
+    <div className="w-full max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-10 pb-16 space-y-10 select-none">
+      {/* 1. HERO SECTION */}
+      <PageHeader
+        align="center"
+        title="Panduan Penggunaan"
+        subtitle="Pelajari cara menjelajahi dunia hardware laptop melalui AR dan VR."
+      />
+
+      {/* 2. PILIHAN PANDUAN (2 CARD UTAMA: AR & VR) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {/* Card 1: Panduan AR */}
+        <div
+          onClick={() => handleSelectGuide('ar')}
+          className={`rounded-2xl bg-white p-6 border transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-2xs hover:shadow-md ${
+            activeGuide === 'ar'
+              ? 'border-emerald-500 ring-2 ring-emerald-500/15'
+              : 'border-slate-200 hover:border-emerald-300'
+          }`}
+        >
+          <div>
+            <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
+              <Smartphone className="w-6 h-6" strokeWidth={1.8} />
+            </div>
+            <h2 className="text-lg font-bold font-display text-slate-900">
+              Panduan AR
+            </h2>
+            <p className="text-sm text-slate-600 font-sans mt-1.5 leading-relaxed">
+              Pelajari komponen laptop langsung melalui kamera smartphone.
+            </p>
+          </div>
+
+          <div className="mt-5">
+            <PrimaryButton
+              onClick={(e) => {
+                e.stopPropagation();
+                handleSelectGuide('ar');
+              }}
+              className="w-full sm:w-auto"
+            >
+              <span>Pelajari AR</span>
+              <ArrowRight className="w-4 h-4" />
+            </PrimaryButton>
+          </div>
+        </div>
+
+        {/* Card 2: Panduan VR */}
+        <div
+          onClick={() => handleSelectGuide('vr')}
+          className={`rounded-2xl bg-white p-6 border transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-2xs hover:shadow-md ${
+            activeGuide === 'vr'
+              ? 'border-emerald-500 ring-2 ring-emerald-500/15'
+              : 'border-slate-200 hover:border-emerald-300'
+          }`}
+        >
+          <div>
+            <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
+              <Box className="w-6 h-6" strokeWidth={1.8} />
+            </div>
+            <h2 className="text-lg font-bold font-display text-slate-900">
+              Panduan VR
+            </h2>
+            <p className="text-sm text-slate-600 font-sans mt-1.5 leading-relaxed">
+              Jelajahi ruangan virtual dan kenali komponen laptop dalam 3D.
+            </p>
+          </div>
+
+          <div className="mt-5">
+            <PrimaryButton
+              onClick={(e) => {
+                e.stopPropagation();
+                handleSelectGuide('vr');
+              }}
+              className="w-full sm:w-auto"
+            >
+              <span>Pelajari VR</span>
+              <ArrowRight className="w-4 h-4" />
+            </PrimaryButton>
+          </div>
+        </div>
       </div>
 
-      {/* ─── 2. MAIN INTERACTIVE WORKFLOW GRID (LEFT: 4 STEPS, RIGHT: LIVE 3D & ACTION DOSSIER) ─── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch my-auto flex-1 min-h-0 py-1">
-        
-        {/* LEFT COLUMN: 4 Interactive Step Cards (lg:col-span-5) */}
-        <div className="lg:col-span-5 flex flex-col justify-between gap-2.5">
-          {WORKFLOW_STEPS.map((step, idx) => {
-            const isSelected = activeIdx === idx;
-            const st = STEP_THEMES[step.theme] || STEP_THEMES.emerald;
+      {/* 3. LANGKAH VISUAL INTERAKTIF (AR ATAU VR) */}
+      <section
+        ref={detailSectionRef}
+        className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6 scroll-mt-6"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <h2 className="text-xl font-bold font-display text-slate-900">
+              {activeGuide === 'ar' ? 'Langkah Menggunakan AR' : 'Langkah Menjelajahi VR'}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-500 font-sans mt-0.5">
+              {activeGuide === 'ar'
+                ? 'Ikuti 5 langkah singkat berikut untuk memindai komponen laptop.'
+                : 'Ikuti 6 langkah singkat berikut untuk mengeksplorasi ruang virtual 3D.'}
+            </p>
+          </div>
 
+          <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
+            <button
+              type="button"
+              onClick={() => setActiveGuide('ar')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-display font-semibold transition-all cursor-pointer ${
+                activeGuide === 'ar'
+                  ? 'bg-emerald-600 text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Panduan AR
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveGuide('vr')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-display font-semibold transition-all cursor-pointer ${
+                activeGuide === 'vr'
+                  ? 'bg-emerald-600 text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Panduan VR
+            </button>
+          </div>
+        </div>
+
+        {/* Visual Step Cards */}
+        {activeGuide === 'ar' ? (
+          <div className="space-y-6 animate-fade-slide-up">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+              {AR_STEPS.map((step) => {
+                const Icon = step.icon;
+                return (
+                  <div
+                    key={step.num}
+                    className="rounded-xl bg-slate-50 border border-slate-200/80 p-4 flex flex-col gap-2.5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-emerald-600 flex items-center justify-center shadow-2xs">
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <span className="text-xs font-mono font-bold text-slate-400">
+                        0{step.num}
+                      </span>
+                    </div>
+                    <h3 className="text-sm font-bold font-display text-slate-900">
+                      {step.title}
+                    </h3>
+                    <p className="text-xs text-slate-600 font-sans leading-relaxed">
+                      {step.desc}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div className="flex items-center gap-2 text-xs text-slate-500 font-sans">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Mendukung 3 kartu marker: CPU, RAM, dan SSD.</span>
+              </div>
+              <PrimaryButton onClick={() => onNavigate('webar')}>
+                <span>Buka Kamera AR</span>
+                <ArrowRight className="w-4 h-4" />
+              </PrimaryButton>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-6 animate-fade-slide-up">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {VR_STEPS.map((step) => {
+                const Icon = step.icon;
+                return (
+                  <div
+                    key={step.num}
+                    className="rounded-xl bg-slate-50 border border-slate-200/80 p-4 flex items-start gap-3"
+                  >
+                    <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-emerald-600 flex items-center justify-center shrink-0 shadow-2xs">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] font-mono font-bold text-emerald-700">
+                        Langkah {step.num}
+                      </span>
+                      <h3 className="text-sm font-bold font-display text-slate-900">
+                        {step.title}
+                      </h3>
+                      <p className="text-xs text-slate-600 font-sans mt-0.5 leading-relaxed">
+                        {step.desc}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Visualisasi Kontrol Keyboard VR */}
+            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-5 flex flex-col md:flex-row items-center justify-between gap-6">
+              <div>
+                <h3 className="text-sm font-bold font-display text-slate-900">
+                  Kontrol Navigasi Ruang VR
+                </h3>
+                <p className="text-xs text-slate-600 font-sans mt-1">
+                  Gunakan keyboard untuk berjalan dan mouse untuk melihat sekitar.
+                </p>
+                <div className="flex flex-wrap gap-2 mt-3 text-xs text-slate-700 font-sans">
+                  <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200">
+                    <strong>Q / E</strong>: Turun / Naik kamera
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200">
+                    <strong>Drag Mouse</strong>: Putar pandangan
+                  </span>
+                </div>
+              </div>
+
+              {/* Ilustrasi Tombol WASD */}
+              <div className="flex flex-col items-center gap-1.5 shrink-0">
+                <div className="flex flex-col items-center">
+                  <div className="w-11 h-11 rounded-xl bg-white border-2 border-emerald-500 shadow-2xs flex flex-col items-center justify-center">
+                    <span className="font-mono font-bold text-sm text-slate-900 leading-none">W</span>
+                    <span className="text-[9px] text-emerald-700 font-semibold mt-0.5">Maju</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {[
+                    { key: 'A', label: 'Kiri' },
+                    { key: 'S', label: 'Mundur' },
+                    { key: 'D', label: 'Kanan' },
+                  ].map((item) => (
+                    <div
+                      key={item.key}
+                      className="w-11 h-11 rounded-xl bg-white border border-slate-300 shadow-2xs flex flex-col items-center justify-center"
+                    >
+                      <span className="font-mono font-bold text-sm text-slate-900 leading-none">
+                        {item.key}
+                      </span>
+                      <span className="text-[9px] text-slate-500 font-medium mt-0.5">
+                        {item.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              <SecondaryButton onClick={() => onNavigate('challenge-lab')}>
+                <span>Coba Challenge Arena</span>
+              </SecondaryButton>
+              <PrimaryButton onClick={() => onNavigate('vr-room')}>
+                <span>Masuk Ruang VR 3D</span>
+                <ArrowRight className="w-4 h-4" />
+              </PrimaryButton>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* 4. TIPS BELAJAR */}
+      <section className="space-y-4">
+        <SectionHeader
+          title="Tips Belajar"
+          subtitle="Saran singkat agar pengalaman AR dan VR lebih lancar."
+        />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {LEARNING_TIPS.map((tip) => {
+            const Icon = tip.icon;
             return (
               <div
-                key={step.id}
-                onClick={() => setActiveIdx(idx)}
-                data-sfx="click"
-                className={`group relative rounded-xl p-3.5 cursor-pointer transition-all duration-200 active:scale-[0.99] flex items-start gap-3.5 overflow-hidden ${
-                  isSelected
-                    ? st.activeCard
-                    : 'bg-white border border-slate-200 hover:border-emerald-400 hover:shadow-sm shadow-2xs'
-                }`}
+                key={tip.title}
+                className="rounded-2xl bg-white border border-slate-200 p-4 flex items-start gap-3 shadow-2xs"
               >
-                {/* Left Accent Stripe */}
-                <div
-                  className={`w-7 h-7 rounded-lg border font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
-                    isSelected ? st.numActive : st.numIdle
-                  }`}
-                >
-                  {step.num}
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                  <Icon className="w-4 h-4" />
                 </div>
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={`text-[10px] font-mono font-bold uppercase tracking-wider ${st.pillarText}`}>
-                      {step.pillar}
-                    </span>
-                    {isSelected && (
-                      <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-xs bg-emerald-400 opacity-75" />
-                        <span className="relative inline-flex rounded-xs h-2 w-2 bg-emerald-500" />
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="text-sm font-bold font-display text-slate-900 mt-0.5 truncate">
-                    {step.title}
+                <div>
+                  <h3 className="text-sm font-bold font-display text-slate-900">
+                    {tip.title}
                   </h3>
-                  <p className="text-xs text-slate-500 font-sans mt-0.5 line-clamp-1">
-                    {step.subtitle}
+                  <p className="text-xs text-slate-600 font-sans mt-1 leading-relaxed">
+                    {tip.desc}
                   </p>
                 </div>
               </div>
             );
           })}
         </div>
+      </section>
 
-        {/* RIGHT COLUMN: Live 3D Visual Stage & Step-by-Step Practical Guide (lg:col-span-7) */}
-        <div
-          key={curStep.id}
-          className="lg:col-span-7 rounded-xl bg-white border border-slate-200 p-5 sm:p-6 flex flex-col justify-between shadow-sm relative overflow-hidden animate-fade-slide-up"
-        >
-          {/* Top Gradient Bar */}
-          <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${theme.topBar}`} />
-
-          {/* Top Header */}
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <span className={`px-2.5 py-0.5 rounded-md font-mono text-xs font-bold ${theme.numActive}`}>
-                  TAHAP {curStep.num} / 04
-                </span>
-                <span className={`text-xs font-mono font-bold uppercase tracking-wider ${theme.pillarText}`}>
-                  {curStep.pillar}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                {WORKFLOW_STEPS.map((s, i) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setActiveIdx(i)}
-                    className={`w-6 h-1.5 rounded-xs transition-all cursor-pointer ${
-                      i === activeIdx ? 'bg-emerald-600 w-8' : 'bg-slate-200 hover:bg-slate-300'
-                    }`}
-                    title={`Tahap ${s.num}`}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* Title & Summary */}
-            <h2 className="text-xl sm:text-2xl font-bold font-display text-slate-900 tracking-tight">
-              {curStep.title}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 font-sans leading-relaxed mt-1">
-              {curStep.summary}
-            </p>
-          </div>
-
-          {/* Center Interactive 3D + Practical Steps Split */}
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 my-auto py-3 items-center">
-            {/* 3D Preview Box */}
-            <div className="sm:col-span-5 h-44 rounded-xl bg-gradient-to-b from-slate-50 to-emerald-50/30 border border-slate-200 p-3 flex flex-col items-center justify-between shadow-2xs">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">
-                PRATINJAU 3D INTERAKTIF
-              </span>
-              <div className="w-full h-28 flex items-center justify-center">
-                <Component3DViewer
-                  key={curStep.threeType}
-                  type={curStep.threeType}
-                  heightClass="h-28"
-                  className="border-0 bg-transparent shadow-none"
-                  autoRotateSpeed={2.5}
-                />
-              </div>
-              <span className={`text-[10px] font-mono font-bold ${theme.pillarText}`}>
-                DRAG UNTUK PUTAR 360°
-              </span>
-            </div>
-
-            {/* 3 Practical Action Steps */}
-            <div className="sm:col-span-7 space-y-2">
-              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                Langkah Penggunaan:
-              </span>
-              {curStep.actions.map((act, i) => (
-                <div
-                  key={i}
-                  className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 flex items-start gap-2.5"
-                >
-                  <div className="w-5 h-5 rounded-md bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
-                    <Check strokeWidth={2.5} className="w-3 h-3" />
-                  </div>
-                  <p className="text-xs text-slate-700 font-sans leading-snug">
-                    {act}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Bottom Metrics & Direct Launch CTA */}
-          <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="grid grid-cols-3 gap-2 w-full sm:w-auto flex-1">
-              {curStep.metrics.map((m, idx) => (
-                <div key={idx} className={`p-2 rounded-lg border ${theme.metricBox}`}>
-                  <span className="text-[9px] font-mono uppercase opacity-75 block font-semibold">
-                    {m.label}
-                  </span>
-                  <span className="text-xs font-mono font-bold text-slate-900 truncate block">
-                    {m.value}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onNavigate(curStep.targetPage)}
-              className={`group w-full sm:w-auto px-5 py-2.5 rounded-lg font-display text-xs sm:text-sm font-semibold text-white ${theme.btnClass} shadow-md active:scale-95 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer shrink-0`}
-            >
-              <span>{curStep.ctaLabel}</span>
-              <ArrowRight
-                strokeWidth={2}
-                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
-              />
-            </button>
-          </div>
-
-        </div>
-
-      </div>
-
-      {/* ─── 3. BOTTOM QUICK JUMP BAR ─── */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pt-1 text-xs font-mono text-slate-500 shrink-0">
-        <span>NAVIGASI CEPAT EKOSISTEM:</span>
-        <div className="flex flex-wrap items-center gap-4">
-          <button
-            type="button"
-            onClick={() => onNavigate('vr-room')}
-            className="text-emerald-700 hover:text-emerald-800 font-bold cursor-pointer"
-          >
-            01. Ruang VR 3D →
-          </button>
-          <span className="text-slate-300">|</span>
-          <button
-            type="button"
-            onClick={() => onNavigate('webar')}
-            className="text-violet-700 hover:text-violet-800 font-bold cursor-pointer"
-          >
-            02. Kamera AR →
-          </button>
-          <span className="text-slate-300">|</span>
-          <button
-            type="button"
-            onClick={() => onNavigate('challenge-lab')}
-            className="text-amber-600 hover:text-amber-700 font-bold cursor-pointer"
-          >
-            03. Challenge Lab →
-          </button>
-        </div>
-      </div>
-
+      <AppFooter />
     </div>
   );
 }

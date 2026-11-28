@@ -7,7 +7,7 @@ const state = {
   lastTargetIndex: 0, // default CPU
   scale: 1.0, // 0.25 to 2.5
   rotationY: 0,
-  autoRotate: true,
+  autoRotate: false,
   isSpeaking: false,
   sheetExpanded: false,
   activeTab: 'overview',
@@ -268,12 +268,33 @@ function startARSystem() {
   });
 
   const triggerStart = () => {
-    const arSystem = sceneEl.systems['mindar-image-system'];
-    if (arSystem) {
-      arSystem.start();
+    const arSystem = sceneEl.systems && sceneEl.systems['mindar-image-system'];
+    if (arSystem && typeof arSystem.start === 'function') {
+      try {
+        const res = arSystem.start();
+        if (res && typeof res.catch === 'function') {
+          res.catch(() => {
+            notifyParent('arError', { status: 'error' });
+          });
+        }
+        setTimeout(() => {
+          window.dispatchEvent(new Event('resize'));
+        }, 300);
+      } catch (e) {
+        notifyParent('arError', { status: 'error' });
+      }
+    } else {
+      // Retry briefly if MindAR system hasn't attached yet
       setTimeout(() => {
-        window.dispatchEvent(new Event('resize'));
-      }, 300);
+        const retrySys = sceneEl.systems && sceneEl.systems['mindar-image-system'];
+        if (retrySys && typeof retrySys.start === 'function') {
+          try {
+            retrySys.start();
+          } catch (e) {
+            notifyParent('arError', { status: 'error' });
+          }
+        }
+      }, 250);
     }
   };
 
@@ -334,16 +355,32 @@ function startARSystem() {
 }
 
 function stopARSystem() {
+  stopTTS();
   const sceneEl = elements.aframeScene;
-  if (!sceneEl) return;
-  const arSystem = sceneEl.systems['mindar-image-system'];
-  if (arSystem && arSystem.stop) {
-    try {
-      arSystem.stop();
-    } catch (e) {
-      // ignore
+  if (sceneEl) {
+    const arSystem = sceneEl.systems && sceneEl.systems['mindar-image-system'];
+    if (arSystem && arSystem.stop) {
+      try {
+        arSystem.stop();
+      } catch (e) {
+        // ignore
+      }
     }
   }
+  // Explicitly release all active WebRTC camera tracks so camera LED turns off & re-entry never conflicts
+  document.querySelectorAll('video').forEach((videoEl) => {
+    const stream = videoEl.srcObject;
+    if (stream && typeof stream.getTracks === 'function') {
+      stream.getTracks().forEach((track) => {
+        try {
+          track.stop();
+        } catch (e) {
+          // ignore
+        }
+      });
+    }
+    videoEl.srcObject = null;
+  });
 }
 
 function handleScaleUp() {
@@ -461,8 +498,14 @@ function bindEvents() {
       case 'setView':
         if (data.view) setView(data.view);
         break;
+      case 'stopAR':
+        stopARSystem();
+        break;
     }
   });
+
+  window.addEventListener('pagehide', stopARSystem);
+  window.addEventListener('beforeunload', stopARSystem);
 }
 
 window.addEventListener('DOMContentLoaded', () => {

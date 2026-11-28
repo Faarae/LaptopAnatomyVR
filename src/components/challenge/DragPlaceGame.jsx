@@ -159,11 +159,14 @@ export default function DragPlaceGame({
         setTimeout(() => {
           onComplete?.({
             score: 500,
-            accuracy: "100%",
-            timeSpent: "00:45",
-            mode: "3D Isometric Assembly",
+            accuracy: '100%',
+            accuracyNum: 100,
+            correctCount: activeQuestIds.length,
+            wrongCount: 0,
+            maxCombo: activeQuestIds.length,
+            mode: '3D Isometric Assembly',
           });
-        }, 1400);
+        }, 1200);
       }
 
       return nextSlots;

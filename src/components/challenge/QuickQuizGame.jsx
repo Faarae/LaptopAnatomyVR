@@ -173,7 +173,8 @@ export default function QuickQuizGame({
         correctCount,
         wrongCount,
         totalQuestions: matchQuestions.length,
-        accuracy: finalAccuracy,
+        accuracy: `${finalAccuracy}%`,
+        accuracyNum: finalAccuracy,
         maxCombo,
         grade: finalGrade,
       };

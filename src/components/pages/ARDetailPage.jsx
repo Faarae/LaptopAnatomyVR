@@ -15,6 +15,7 @@ import {
 import Component3DViewer from '../3d/Component3DViewer';
 import { AR_TARGETS, getARTargetById } from '../../data/arTargetsData';
 import { getComponentLearning, getYoutubeUrl } from '../../data/learningResources';
+import { AppFooter } from '../common/UIPrimitives';
 
 /**
  * Halaman Detail Informasi Objek AR (Terpisah dari Kamera Fullscreen)
@@ -303,6 +304,8 @@ export default function ARDetailPage({ targetId = 'cpu', onSelectTarget, onBack 
           </div>
         </div>
       </div>
+
+      <AppFooter className="mt-6" />
     </div>
   );
 }

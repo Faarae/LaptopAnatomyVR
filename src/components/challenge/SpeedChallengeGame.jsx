@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Component3DViewer from '../3d/Component3DViewer';
 import { playSuccessChime, playErrorSfx } from '../../utils/soundEffects';
 
@@ -86,13 +86,43 @@ export default function SpeedChallengeGame({ onScoreChange, onComplete }) {
   const [timeLeft, setTimeLeft] = useState(45);
   const [roundIdx, setRoundIdx] = useState(0);
   const [streak, setStreak] = useState(1);
+  const [consecutiveCorrect, setConsecutiveCorrect] = useState(0);
+  const [maxCombo, setMaxCombo] = useState(0);
   const [localScore, setLocalScore] = useState(0);
   const [totalAnswered, setTotalAnswered] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [shakeWrong, setShakeWrong] = useState(false);
   const [isGameOver, setIsGameOver] = useState(false);
 
+  const statsRef = useRef({
+    score: 0,
+    totalAnswered: 0,
+    correctCount: 0,
+    maxCombo: 0,
+    finished: false,
+  });
+
   const curChallenge = challengePool[roundIdx % challengePool.length];
+
+  const handleFinishGame = () => {
+    if (statsRef.current.finished) return;
+    statsRef.current.finished = true;
+    setIsGameOver(true);
+
+    const { score, totalAnswered: answered, correctCount: correct, maxCombo: bestCombo } =
+      statsRef.current;
+    const wrongCount = Math.max(0, answered - correct);
+    const accuracyNum = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+
+    onComplete?.({
+      score,
+      accuracy: `${accuracyNum}%`,
+      accuracyNum,
+      correctCount: correct,
+      wrongCount,
+      maxCombo: bestCombo,
+    });
+  };
 
   useEffect(() => {
     if (timeLeft <= 0 || isGameOver) {
@@ -104,7 +134,6 @@ export default function SpeedChallengeGame({ onScoreChange, onComplete }) {
       setTimeLeft((prev) => {
         if (prev <= 1) {
           clearInterval(timer);
-          handleFinishGame();
           return 0;
         }
         return prev - 1;
@@ -114,35 +143,33 @@ export default function SpeedChallengeGame({ onScoreChange, onComplete }) {
     return () => clearInterval(timer);
   }, [timeLeft, isGameOver]);
 
-  const handleFinishGame = () => {
-    if (isGameOver) return;
-    setIsGameOver(true);
-
-    const accuracyVal =
-      totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 100;
-    onComplete?.({
-      score: localScore,
-      accuracy: `${accuracyVal}%`,
-      timeSpent: `00:${String(45 - timeLeft).padStart(2, '0')}`,
-    });
-  };
-
   const handleSelectOption = (opt) => {
-    if (isGameOver) return;
+    if (isGameOver || statsRef.current.finished) return;
 
-    setTotalAnswered((prev) => prev + 1);
+    statsRef.current.totalAnswered += 1;
+    setTotalAnswered(statsRef.current.totalAnswered);
 
     if (opt === curChallenge.correct) {
       playSuccessChime();
       const earnedScore = 100 * streak;
-      setLocalScore((prev) => prev + earnedScore);
-      setCorrectCount((prev) => prev + 1);
+      const nextConsecutive = consecutiveCorrect + 1;
+      const nextMaxCombo = Math.max(maxCombo, nextConsecutive);
+
+      statsRef.current.score += earnedScore;
+      statsRef.current.correctCount += 1;
+      statsRef.current.maxCombo = nextMaxCombo;
+
+      setLocalScore(statsRef.current.score);
+      setCorrectCount(statsRef.current.correctCount);
+      setConsecutiveCorrect(nextConsecutive);
+      setMaxCombo(nextMaxCombo);
       setStreak((prev) => Math.min(prev + 1, 5));
       setTimeLeft((prev) => Math.min(prev + 2, 60));
       onScoreChange?.(earnedScore);
       setRoundIdx((prev) => prev + 1);
     } else {
       playErrorSfx();
+      setConsecutiveCorrect(0);
       setStreak(1);
       setTimeLeft((prev) => Math.max(prev - 2, 0));
       setShakeWrong(true);
