@@ -11,7 +11,13 @@ function saveModelMiddleware() {
       server.middlewares.use('/api/save-model', (req, res) => {
         if (req.method === 'POST') {
           const url = new URL(req.url, 'http://localhost')
-          const filename = url.searchParams.get('name')
+          const rawName = url.searchParams.get('name') || ''
+          const filename = path.basename(rawName)
+          if (!filename || !/^[a-zA-Z0-9._-]+$/.test(filename)) {
+            res.statusCode = 400
+            res.end(JSON.stringify({ error: 'Invalid filename' }))
+            return
+          }
           const chunks = []
           req.on('data', chunk => chunks.push(chunk))
           req.on('end', () => {

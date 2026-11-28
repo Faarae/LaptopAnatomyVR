@@ -6,42 +6,42 @@ const WORKFLOW_STEPS = [
   {
     id: 'step-1',
     num: '01',
-    pillar: 'PILAR 01 • EDUKASI VR',
-    title: 'Pilih & Bedah Arsitektur Laptop 3D',
-    subtitle: '3 Kategori Laptop: Ultrabook Slim, Gaming Beast, dan Creator Studio',
+    pillar: 'PILAR 01 • RUANG VIRTUAL VR',
+    title: 'Jelajahi Ruang Virtual 3D & 3 Meja Kayu',
+    subtitle: 'Navigasi WASD untuk mendekati meja Gaming, Creator, & Productivity',
     theme: 'emerald',
     threeType: 'motherboard',
-    targetPage: 'laptop-selection',
-    ctaLabel: 'Buka Eksplorasi Laptop VR',
+    targetPage: 'vr-room',
+    ctaLabel: 'Masuk Ruang Virtual 3D',
     summary:
-      'Mulai perjalanan belajar dengan memilih salah satu dari tiga arsitektur laptop untuk melihat perbedaan rancangan papan sirkuit utama (PCB), jumlah kipas pendingin, dan kapasitas daya.',
+      'Masuki ruangan virtual 3D modern dengan 3 meja kayu berbeda kategori laptop. Gunakan tombol keyboard W A S D untuk berjalan mendekati meja dan klik komponen di atasnya.',
     actions: [
-      'Bandingkan spesifikasi prosesor, GPU, dan sistem pendingin pada 3 kelas laptop.',
-      'Klik tombol Bedah Arsitektur untuk masuk ke ruang inspeksi motherboard 3D.',
-      'Gunakan kontrol kamera Isometrik, Tampak Atas, Tampak Depan, atau Rotasi 360°.',
+      'Gunakan W A S D untuk berjalan dan Drag Mouse untuk melihat sekitar ruangan.',
+      'Dekati salah satu meja (Gaming, Creator, Productivity) dan klik Explore Laptop.',
+      'Klik pin komponen 3D untuk membuka ringkasan fungsi atau tonton video YouTube.',
     ],
     metrics: [
-      { label: 'Unit Laptop', value: '3 Arsitektur' },
-      { label: 'Engine Visual', value: 'Three.js 60 FPS' },
-      { label: 'Mode Kamera', value: 'Orbit 360° Bebas' },
+      { label: 'Meja Virtual', value: '3 Kategori Laptop' },
+      { label: 'Kontrol Jalan', value: 'WASD + Mouse' },
+      { label: 'Video Belajar', value: 'Terintegrasi YouTube' },
     ],
   },
   {
     id: 'step-2',
     num: '02',
     pillar: 'PILAR 01 • INSPEKSI KOMPONEN',
-    title: 'Inspeksi 10 Pin PCB & 8 Modul 3D',
-    subtitle: 'Perbandingan Geometri 3D Interaktif dengan Foto Fisik Riil',
+    title: 'Inspeksi 10 Pin PCB & Katalog 3D',
+    subtitle: 'Visualisasi 3D interaktif, foto fisik riil, dan penjelasan singkat',
     theme: 'teal',
     threeType: 'cpu',
     targetPage: 'component-library',
-    ctaLabel: 'Buka Katalog 8 Komponen 3D',
+    ctaLabel: 'Buka Katalog Komponen 3D',
     summary:
-      'Pelajari anatomi setiap komponen perangkat keras secara mendalam. Klik nomor pin 1–10 pada motherboard 3D atau buka Katalog Komponen untuk membandingkan model 3D dengan foto fisik asli.',
+      'Pelajari anatomi komponen laptop secara ringkas dan visual. Bandingkan model 3D interaktif dengan foto fisik asli tanpa teks yang terlalu panjang.',
     actions: [
-      'Klik Pin #01 hingga #10 pada motherboard untuk menyorot modul CPU, GPU, RAM, SSD, dan VRM.',
+      'Klik Pin #01–#10 pada mode Bedah 360° untuk menyorot modul motherboard.',
       'Beralih antara tampilan Model 3D Interaktif dan Foto Fisik Riil komponen.',
-      'Baca rincian Fungsi Arsitektur, Prinsip Kerja, dan Spesifikasi Teknis tiap modul.',
+      'Klik tombol Tonton Video untuk memperdalam materi lewat video YouTube.',
     ],
     metrics: [
       { label: 'Titik Hotspot', value: '10 Pin Motherboard' },
@@ -52,24 +52,24 @@ const WORKFLOW_STEPS = [
   {
     id: 'step-3',
     num: '03',
-    pillar: 'PILAR 02 • EDUKASI AR',
-    title: 'Proyeksi Kamera WebAR & Audio Narasi',
-    subtitle: 'Pelacakan Kartu Marker MindAR untuk CPU, RAM, dan SSD',
+    pillar: 'PILAR 02 • KAMERA AR FULLSCREEN',
+    title: 'Pindai Marker via Kamera WebAR Fullscreen',
+    subtitle: 'Fokus kamera penuh layar dengan tombol Information terpisah',
     theme: 'violet',
     threeType: 'ram',
     targetPage: 'webar',
-    ctaLabel: 'Buka Studio Kamera WebAR',
+    ctaLabel: 'Buka Kamera WebAR',
     summary:
-      'Hadirkan komponen laptop ke dunia nyata menggunakan kamera perangkat Anda. Arahkan kamera ke kartu marker sasaran untuk memunculkan hologram 3D lengkap dengan penjelasan suara Bahasa Indonesia.',
+      'Aktifkan kamera smartphone atau laptop dalam mode fullscreen untuk memindai kartu marker CPU, RAM, dan SSD. Tekan tombol Information saat ingin melihat halaman detail.',
     actions: [
-      'Izinkan akses kamera pada Studio WebAR, lalu klik Perbesar Marker atau Unduh PNG.',
-      'Arahkan kamera ke kartu TARGET 01 (CPU), TARGET 02 (RAM), atau TARGET 03 (SSD).',
-      'Atur skala objek (0.25x–2.5x), rotasi 360°, dan aktifkan tombol Narasi Audio (TTS).',
+      'Arahkan kamera fullscreen ke kartu marker CPU, RAM, atau SSD (jarak 20–35 cm).',
+      'Putar atau perbesar objek 3D AR langsung di atas marker tanpa panel yang menghalangi.',
+      'Tekan tombol Information di bawah layar untuk membuka halaman detail komponen.',
     ],
     metrics: [
+      { label: 'Mode Kamera', value: 'Fullscreen 100%' },
       { label: 'Target Marker', value: 'CPU, RAM, SSD' },
-      { label: 'Kontrol Objek', value: 'Zoom & Rotasi 360°' },
-      { label: 'Fitur Suara', value: 'Narasi TTS Indonesia' },
+      { label: 'Detail Info', value: 'Halaman Terpisah' },
     ],
   },
   {
@@ -341,10 +341,10 @@ export default function HowItWorks({ onNavigate }) {
         <div className="flex flex-wrap items-center gap-4">
           <button
             type="button"
-            onClick={() => onNavigate('laptop-selection')}
+            onClick={() => onNavigate('vr-room')}
             className="text-emerald-700 hover:text-emerald-800 font-bold cursor-pointer"
           >
-            01. Edukasi VR →
+            01. Ruang VR 3D →
           </button>
           <span className="text-slate-300">|</span>
           <button
@@ -352,7 +352,7 @@ export default function HowItWorks({ onNavigate }) {
             onClick={() => onNavigate('webar')}
             className="text-violet-700 hover:text-violet-800 font-bold cursor-pointer"
           >
-            02. Studio WebAR →
+            02. Kamera AR →
           </button>
           <span className="text-slate-300">|</span>
           <button

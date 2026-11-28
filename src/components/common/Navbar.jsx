@@ -46,12 +46,13 @@ export default function Navbar({ currentPage, onNavigate }) {
     if (currentPage === 'landing') return 'home';
     if (
       currentPage === 'laptop-selection' ||
+      currentPage === 'vr-room' ||
       currentPage === 'laptop-detail' ||
       currentPage === 'component-library'
     ) {
       return 'explore';
     }
-    if (currentPage === 'webar') return 'webar';
+    if (currentPage === 'webar' || currentPage === 'ar-detail') return 'webar';
     if (currentPage === 'challenge-lab') return 'challenge';
     if (currentPage === 'how-it-works') return 'how-it-works';
     if (currentPage === 'about') return 'about';
@@ -214,9 +215,9 @@ export default function Navbar({ currentPage, onNavigate }) {
                 <div className="space-y-1">
                   <button
                     type="button"
-                    onClick={() => handleNavClick('laptop-selection')}
+                    onClick={() => handleNavClick('vr-room')}
                     className={`group w-full p-2.5 rounded-lg text-left transition-all duration-150 flex items-start gap-3 cursor-pointer hover:bg-emerald-50/50 hover:translate-x-1 ${
-                      currentPage === 'laptop-selection' || currentPage === 'laptop-detail'
+                      currentPage === 'laptop-selection' || currentPage === 'vr-room' || currentPage === 'laptop-detail'
                         ? 'bg-emerald-50/70 border border-emerald-200'
                         : 'border border-transparent'
                     }`}
@@ -226,10 +227,10 @@ export default function Navbar({ currentPage, onNavigate }) {
                     </span>
                     <div className="flex-1 min-w-0">
                       <div className="font-display font-bold text-xs sm:text-sm text-slate-900 group-hover:text-emerald-700 transition-colors">
-                        Eksplorasi Arsitektur Laptop
+                        Ruang Virtual 3D
                       </div>
                       <p className="text-xs text-slate-500 font-sans mt-0.5 leading-snug">
-                        Bedah motherboard 3D interaktif pada 3 kategori laptop
+                        Jelajahi 3 meja laptop dengan navigasi WASD
                       </p>
                     </div>
                   </button>
@@ -443,13 +444,13 @@ export default function Navbar({ currentPage, onNavigate }) {
                 <div className="p-2 space-y-1.5 bg-slate-50 rounded-lg mt-1 border border-slate-200/70">
                   <button
                     type="button"
-                    onClick={() => handleNavClick('laptop-selection')}
+                    onClick={() => handleNavClick('vr-room')}
                     className="w-full text-left text-xs font-sans font-semibold text-slate-800 hover:text-emerald-700 py-2 px-2.5 rounded-md flex items-center gap-2.5 active:bg-emerald-50"
                   >
                     <span className="w-6 h-6 rounded-md bg-emerald-100 text-emerald-700 font-mono text-[10px] font-bold flex items-center justify-center shrink-0">
                       01
                     </span>
-                    <span>Eksplorasi Arsitektur Laptop</span>
+                    <span>Ruang Virtual 3D (WASD)</span>
                   </button>
                   <button
                     type="button"

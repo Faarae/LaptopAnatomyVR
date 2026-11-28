@@ -2,19 +2,21 @@ import React, { useState, useEffect, useRef } from 'react';
 import Navbar from './components/common/Navbar';
 import ImmersiveBackground from './components/common/ImmersiveBackground';
 import LandingPage from './components/pages/LandingPage';
-import LaptopSelection from './components/pages/LaptopSelection';
+import VRRoomPage from './components/pages/VRRoomPage';
 import LaptopDetail from './components/pages/LaptopDetail';
 import ComponentLibrary from './components/pages/ComponentLibrary';
 import ChallengeLab from './components/pages/ChallengeLab';
 import HowItWorks from './components/pages/HowItWorks';
 import About from './components/pages/About';
 import WebARPage from './components/pages/WebARPage';
+import ARDetailPage from './components/pages/ARDetailPage';
 import { playClickSfx } from './utils/soundEffects';
 import { APP_VERSION } from './constants/version';
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState('landing');
   const [selectedLaptopId, setSelectedLaptopId] = useState('laptop-a');
+  const [selectedArTargetId, setSelectedArTargetId] = useState('cpu');
   const [challengeTab, setChallengeTab] = useState('hub');
   
   // Page Transition state (smooth fade-in & slide-up ~220ms)
@@ -52,7 +54,10 @@ export default function App() {
     } else if (options?.tab) {
       setChallengeTab(options.tab);
     }
-    if (page === currentPage && !options?.tab) return;
+    if (options?.targetId) {
+      setSelectedArTargetId(options.targetId);
+    }
+    if (page === currentPage && !options?.tab && !options?.targetId) return;
     setIsTransitioning(true);
 
     setTimeout(() => {
@@ -69,34 +74,46 @@ export default function App() {
     handleNavigate('laptop-detail');
   };
 
+  const isFullscreenAR = displayPage === 'webar';
+
   return (
     <div className="h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#F8FAFC] text-[#0F172A] flex flex-col font-sans select-none relative">
       
       {/* Reusable Multi-Layer Ambient Interactive Technology Background */}
-      <ImmersiveBackground activePage={currentPage} mousePos={mousePos} />
+      {!isFullscreenAR && <ImmersiveBackground activePage={currentPage} mousePos={mousePos} />}
 
-      {/* Persistent Global Navigation Bar */}
-      <Navbar 
-        currentPage={currentPage} 
-        onNavigate={handleNavigate} 
-      />
+      {/* Persistent Global Navigation Bar (Hidden in fullscreen AR camera mode) */}
+      {!isFullscreenAR && (
+        <Navbar 
+          currentPage={currentPage} 
+          onNavigate={handleNavigate} 
+        />
+      )}
 
       {/* Main Page Viewport with Smooth Fade-In & Slide-Up Transition (220ms) */}
       <main 
         ref={mainRef}
-        style={{
-          opacity: isTransitioning ? 0 : 1,
-          transform: isTransitioning ? 'translateY(6px)' : 'translateY(0px)',
-          transition: 'opacity 0.22s ease-out, transform 0.22s ease-out',
-        }}
-        className="flex-1 flex flex-col relative z-10 overflow-y-auto overflow-x-hidden lg:overflow-hidden"
+        style={
+          isFullscreenAR
+            ? undefined
+            : {
+                opacity: isTransitioning ? 0 : 1,
+                transform: isTransitioning ? 'translateY(6px)' : 'translateY(0px)',
+                transition: 'opacity 0.22s ease-out, transform 0.22s ease-out',
+              }
+        }
+        className={
+          isFullscreenAR
+            ? 'flex-1 relative z-50 overflow-hidden'
+            : 'flex-1 flex flex-col relative z-10 overflow-y-auto overflow-x-hidden lg:overflow-hidden'
+        }
       >
         {displayPage === 'landing' && (
           <LandingPage onNavigate={handleNavigate} />
         )}
 
-        {displayPage === 'laptop-selection' && (
-          <LaptopSelection 
+        {(displayPage === 'laptop-selection' || displayPage === 'vr-room') && (
+          <VRRoomPage 
             onSelectLaptop={handleSelectLaptop} 
             onNavigate={handleNavigate} 
           />
@@ -131,15 +148,26 @@ export default function App() {
         {displayPage === 'webar' && (
           <WebARPage onNavigate={handleNavigate} />
         )}
+
+        {displayPage === 'ar-detail' && (
+          <ARDetailPage
+            targetId={selectedArTargetId}
+            onSelectTarget={setSelectedArTargetId}
+            onBack={() => handleNavigate('webar')}
+            onNavigate={handleNavigate}
+          />
+        )}
       </main>
 
       {/* Global Bottom-Right Version Indicator */}
-      <div className="fixed bottom-2 right-2.5 sm:bottom-2.5 sm:right-3.5 z-40 pointer-events-none select-none">
-        <div className="inline-flex items-center gap-1.5 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md bg-white/90 backdrop-blur-md border border-slate-200/90 shadow-2xs text-[10px] font-mono font-bold text-slate-500">
-          <span className="w-1.5 h-1.5 rounded-xs bg-emerald-500" />
-          <span>{APP_VERSION}</span>
+      {!isFullscreenAR && (
+        <div className="fixed bottom-2 right-2.5 sm:bottom-2.5 sm:right-3.5 z-40 pointer-events-none select-none">
+          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md bg-white/90 backdrop-blur-md border border-slate-200/90 shadow-2xs text-[10px] font-mono font-bold text-slate-500">
+            <span className="w-1.5 h-1.5 rounded-xs bg-emerald-500" />
+            <span>{APP_VERSION}</span>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

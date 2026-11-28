@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ArrowRight, X, ChevronRight, ChevronLeft } from 'lucide-react';
+import { ArrowRight, X, ChevronRight, ChevronLeft, Youtube, ExternalLink } from 'lucide-react';
 import { COMPONENTS } from '../../data/componentData';
+import { getComponentLearning, getYoutubeUrl } from '../../data/learningResources';
 import Component3DViewer from '../3d/Component3DViewer';
 
 /**
@@ -280,7 +281,16 @@ export default function ComponentLibrary({ onNavigate }) {
                   </div>
 
                   {activeTab === 'overview' && (
-                    <div className="space-y-4">
+                    <div className="space-y-3.5">
+                      <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
+                        <h4 className="text-[11px] font-mono uppercase tracking-wider text-emerald-800 mb-1 font-bold">
+                          Ringkasan Ramah Pelajar
+                        </h4>
+                        <p className="text-xs sm:text-sm text-slate-800 font-sans leading-relaxed">
+                          {getComponentLearning(activeComp.threeType || activeComp.id).shortFunction}
+                        </p>
+                      </div>
+
                       <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
                         <h4 className="text-xs font-mono uppercase tracking-wider text-slate-500 mb-1 font-semibold">
                           Fungsi Komputasi
@@ -290,21 +300,12 @@ export default function ComponentLibrary({ onNavigate }) {
                         </p>
                       </div>
 
-                      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                        <h4 className="text-xs font-mono uppercase tracking-wider text-slate-500 mb-1 font-semibold">
-                          Arsitektur Mikro
-                        </h4>
-                        <p className="text-xs sm:text-sm text-slate-700 font-sans leading-relaxed">
-                          {activeComp.details.architecture}
-                        </p>
-                      </div>
-
                       <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-sans text-slate-800">
                         <span className="font-mono font-bold text-slate-500 uppercase block mb-0.5">
-                          Parameter Utama
+                          Contoh Penggunaan di Laptop
                         </span>
-                        <span className="text-emerald-700 font-bold font-mono">
-                          {activeComp.specsHighlight}
+                        <span className="text-slate-700 font-sans">
+                          {getComponentLearning(activeComp.threeType || activeComp.id).usageExample}
                         </span>
                       </div>
                     </div>
@@ -351,12 +352,21 @@ export default function ComponentLibrary({ onNavigate }) {
                   )}
                 </div>
 
-                {/* Bottom Pagination Info */}
-                <div className="flex items-center justify-between pt-3 border-t border-slate-200 mt-4 text-xs font-mono text-slate-500">
+                {/* Bottom Pagination & YouTube Video Learning CTA */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 mt-4 text-xs font-mono text-slate-500">
                   <span>
                     Modul {activeIdx + 1} dari {COMPONENTS.length}
                   </span>
-                  <span>Gunakan tombol navigasi atas untuk beralih</span>
+                  <a
+                    href={getYoutubeUrl(getComponentLearning(activeComp.threeType || activeComp.id))}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-sans text-xs font-bold shadow-2xs transition-all active:scale-95"
+                  >
+                    <Youtube className="w-3.5 h-3.5" />
+                    <span>{getComponentLearning(activeComp.threeType || activeComp.id).youtubeLabel || 'Tonton Video'}</span>
+                    <ExternalLink className="w-3 h-3 opacity-80" />
+                  </a>
                 </div>
               </div>
 

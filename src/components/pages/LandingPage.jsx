@@ -62,31 +62,31 @@ export default function LandingPage({ onNavigate }) {
         
         {/* Plain Text Eyebrow (No Capsule Pill) */}
         <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-700 mb-3">
-          Platform Pembelajaran Perangkat Keras Terpadu • VR • AR • Challenge
+          Media Belajar Perangkat Keras • VR • AR • Challenge
         </p>
 
         {/* Main Headline */}
         <h1 className="text-3xl sm:text-5xl lg:text-[3.5rem] font-bold font-display tracking-tight text-slate-900 leading-[1.12] mb-4 sm:mb-5">
-          Edukasi Anatomi<br />
+          Belajar Anatomi<br />
           Komponen Laptop via<br />
           <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-violet-600 bg-clip-text text-transparent">
             VR, AR &amp; Challenge
           </span>
         </h1>
 
-        {/* Structured Description */}
-        <p className="text-sm sm:text-base text-slate-600 font-sans leading-relaxed max-w-xl mb-7 sm:mb-8">
-          Pelajari arsitektur motherboard, jalur interkoneksi bus, dan sistem pendinginan laptop melalui tiga metode terintegrasi: simulasi ruang tiga dimensi <strong className="text-emerald-700">Edukasi VR</strong>, pemindaian kamera <strong className="text-violet-700">Edukasi AR</strong>, dan evaluasi perakitan di <strong className="text-amber-600">Challenge Lab</strong>.
+        {/* Structured Short Description */}
+        <p className="text-sm sm:text-base text-slate-600 font-sans leading-relaxed max-w-lg mb-7 sm:mb-8">
+          Jelajahi ruang virtual 3D dengan 3 meja kategori laptop, pindai komponen lewat kamera <strong className="text-violet-700">AR Fullscreen</strong>, dan uji pemahamanmu di <strong className="text-amber-600">Challenge Lab</strong>.
         </p>
 
         {/* Simplified CTA Hierarchy: 1 Primary (Emerald) + 1 Secondary (Outline) */}
         <div className="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4 w-full sm:w-auto">
           <button
             type="button"
-            onClick={() => onNavigate('laptop-selection')}
+            onClick={() => onNavigate('vr-room')}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-display font-semibold text-sm shadow-md shadow-emerald-600/20 hover:shadow-lg hover:shadow-emerald-500/30 active:scale-95 transition-all duration-200 group cursor-pointer"
           >
-            <span>Mulai Eksplorasi VR</span>
+            <span>Masuk Ruang VR 3D</span>
             <ArrowRight
               strokeWidth={2}
               className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
@@ -98,7 +98,7 @@ export default function LandingPage({ onNavigate }) {
             onClick={() => onNavigate('webar')}
             className="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 rounded-lg bg-white hover:bg-violet-50/60 text-slate-700 hover:text-violet-700 font-display font-semibold text-sm border border-slate-300 hover:border-violet-400 hover:shadow-lg hover:shadow-violet-500/15 active:scale-95 transition-all duration-200 cursor-pointer"
           >
-            <span>Buka Studio WebAR</span>
+            <span>Buka Kamera AR</span>
           </button>
         </div>
 

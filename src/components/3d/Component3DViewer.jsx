@@ -60,8 +60,8 @@ export default function Component3DViewer({
 }) {
   const modelType = (componentId || type || 'cpu').toLowerCase();
   const effectiveCategory = (laptopCategory || category || '').toLowerCase();
-  const isCreator = effectiveCategory.includes('creator') || laptopId === 'laptop-a';
-  const isEntry = effectiveCategory.includes('entry') || laptopId === 'laptop-c';
+  const isCreator = effectiveCategory.includes('creator') || laptopId === 'laptop-c';
+  const isEntry = effectiveCategory.includes('entry') || effectiveCategory.includes('productivity') || laptopId === 'laptop-a';
 
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
@@ -271,9 +271,9 @@ function buildModularModel(targetGroup, rawType, { isCreator, isEntry }) {
       buildCreatorBattery(temp);
     } else if (norm.includes('vrm') || norm.includes('heatsink')) {
       buildCreatorVRM(temp);
-    } else if (norm.includes('io') || norm.includes('wifi')) {
+    } else if (norm.includes('io') || norm.includes('wifi') || norm.includes('display') || norm.includes('socket')) {
       buildCreatorIO(temp);
-    } else if (norm.includes('motherboard') || norm.includes('pcb')) {
+    } else if (norm.includes('motherboard') || norm.includes('pcb') || norm.includes('pcie') || norm.includes('interconnect')) {
       buildCreatorPCB(temp);
     } else {
       buildCreatorCPU(temp);
@@ -292,9 +292,9 @@ function buildModularModel(targetGroup, rawType, { isCreator, isEntry }) {
       buildEntryBattery(temp);
     } else if (norm.includes('vrm') || norm.includes('heatsink')) {
       buildEntryVRM(temp);
-    } else if (norm.includes('io') || norm.includes('wifi')) {
+    } else if (norm.includes('io') || norm.includes('wifi') || norm.includes('display') || norm.includes('socket')) {
       buildEntryIO(temp);
-    } else if (norm.includes('motherboard') || norm.includes('pcb')) {
+    } else if (norm.includes('motherboard') || norm.includes('pcb') || norm.includes('pcie') || norm.includes('interconnect')) {
       buildEntryPCB(temp);
     } else {
       buildEntryCPU(temp);
@@ -316,9 +316,9 @@ function buildModularModel(targetGroup, rawType, { isCreator, isEntry }) {
       buildGamingBattery(temp);
     } else if (norm.includes('vrm') || norm.includes('heatsink')) {
       buildGamingVRM(temp);
-    } else if (norm.includes('io') || norm.includes('wifi')) {
+    } else if (norm.includes('io') || norm.includes('wifi') || norm.includes('display') || norm.includes('socket')) {
       buildGamingIO(temp);
-    } else if (norm.includes('motherboard') || norm.includes('pcb')) {
+    } else if (norm.includes('motherboard') || norm.includes('pcb') || norm.includes('pcie') || norm.includes('interconnect')) {
       buildGamingPCB(temp);
     } else {
       buildGamingCPU(temp);

@@ -11,10 +11,10 @@ export default function About({ onNavigate }) {
   const pillars = [
     {
       code: 'MODUL 01',
-      title: 'Edukasi VR (Eksplorasi 3D Virtual)',
-      desc: 'Bedah 3 arsitektur motherboard laptop secara interaktif 360°, mode X-Ray, dan ensiklopedia 8 komponen keras.',
-      meta: '3 Unit Laptop • 8 Komponen 3D',
-      target: 'laptop-selection',
+      title: 'Edukasi VR (Ruang Virtual 3D)',
+      desc: 'Jelajahi ruangan 3D dengan 3 meja kategori laptop menggunakan tombol WASD dan inspeksi komponen interaktif.',
+      meta: '3 Meja Kayu • WASD + 3D',
+      target: 'vr-room',
       accentBorder: 'hover:border-emerald-500/60',
       accentText: 'text-emerald-700',
       accentTitle: 'group-hover:text-emerald-700',
@@ -22,9 +22,9 @@ export default function About({ onNavigate }) {
     },
     {
       code: 'MODUL 02',
-      title: 'Edukasi AR (Marker-Based WebAR)',
-      desc: 'Pindai 3 kartu marker fisik/digital (CPU, RAM, SSD) dengan kamera untuk memproyeksikan model 3D & narasi suara TTS.',
-      meta: '3 Target Marker • Audio TTS',
+      title: 'Edukasi AR (Kamera Fullscreen)',
+      desc: 'Pindai marker CPU, RAM, dan SSD lewat kamera fullscreen serta buka detail komponen lewat tombol Information.',
+      meta: 'Fullscreen • Halaman Detail',
       target: 'webar',
       accentBorder: 'hover:border-violet-500/60',
       accentText: 'text-violet-700',
@@ -94,10 +94,10 @@ export default function About({ onNavigate }) {
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <button
               type="button"
-              onClick={() => onNavigate('laptop-selection')}
+              onClick={() => onNavigate('vr-room')}
               className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-display font-semibold text-xs sm:text-sm shadow-md shadow-emerald-600/20 active:scale-95 hover:shadow-lg hover:shadow-emerald-500/30 transition-all duration-200 cursor-pointer"
             >
-              <span>Mulai Eksplorasi VR</span>
+              <span>Masuk Ruang VR 3D</span>
               <ArrowRight strokeWidth={2} className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
             <button
@@ -105,7 +105,7 @@ export default function About({ onNavigate }) {
               onClick={() => onNavigate('webar')}
               className="inline-flex items-center px-5 py-2.5 rounded-lg bg-white border border-slate-300 hover:border-violet-400 text-slate-700 hover:text-violet-700 font-display font-semibold text-xs sm:text-sm hover:bg-violet-50/50 active:scale-95 hover:shadow-lg hover:shadow-violet-500/15 transition-all duration-200 cursor-pointer"
             >
-              Buka Studio WebAR
+              Buka Kamera AR
             </button>
           </div>
         </div>

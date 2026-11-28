@@ -13,8 +13,11 @@ import {
   Eye,
   RotateCcw,
   ArrowRight,
+  Youtube,
+  ExternalLink,
 } from 'lucide-react';
 import Component3DViewer from '../3d/Component3DViewer';
+import { getComponentLearning, getYoutubeUrl } from '../../data/learningResources';
 import { getLaptopById } from '../../data/laptopData';
 import { GAMING_MOTHERBOARD_PINS, getGamingPinByNumber } from '../../data/gamingMotherboardData';
 import { ENTRY_MOTHERBOARD_PINS, getEntryPinByNumber } from '../../data/entryMotherboardData';
@@ -94,7 +97,11 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
       { label: 'System Memory (RAM)', value: laptop.specs.ram, icon: Layers, accent: '#38BDF8', pinNum: 4, pinName: 'Pin #04: Dual DDR5 SO-DIMM' },
       { label: 'High-Speed Storage (SSD)', value: laptop.specs.storage, icon: HardDrive, accent: '#34D399', pinNum: 3, pinName: 'Pin #03: 1TB PCIe 4.0 NVMe' },
       { label: 'Dual Fan Thermal Cooling', value: laptop.specs.cooling, icon: Fan, accent: '#F59E0B', pinNum: 5, pinName: 'Pin #05: Dual Fan & Heatpipes' },
+      { label: 'Motherboard & Bus PCIe', value: '10-Layer HDI PCB • PCIe 4.0 / DMI 4.0', icon: Layers, accent: '#10B981', pinNum: 6, pinName: 'Pin #06: PCIe & DMI Bus' },
+      { label: 'Display Engine (eDP/HDMI)', value: '40-Pin eDP 1.4b + MUX Switch & HDMI 2.1', icon: Eye, accent: '#0EA5E9', pinNum: 7, pinName: 'Pin #07: Display Interface' },
+      { label: 'Regulator Daya (VRM)', value: '10+2 Phase DrMOS Digital Power Stages', icon: Cpu, accent: '#F59E0B', pinNum: 8, pinName: 'Pin #08: VRM Power Delivery' },
       { label: '90Wh Battery & Power IC', value: laptop.specs.battery, icon: Battery, accent: '#EAB308', pinNum: 9, pinName: 'Pin #09: 90Wh Battery & BMS' },
+      { label: 'Wi-Fi 6E & Port I/O', value: 'Wi-Fi 6E AX211 + USB-C / RJ-45 2.5G', icon: Sparkles, accent: '#8B5CF6', pinNum: 10, pinName: 'Pin #10: Wireless & I/O' },
     ];
   } else if (isCreator) {
     specItems = [
@@ -103,7 +110,11 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
       { label: 'Unified Memory (RAM)', value: laptop.specs.ram, icon: Layers, accent: '#06B6D4', pinNum: 4, pinName: 'Pin #04: 32GB LPDDR5X-7500' },
       { label: 'PCIe 4.0 Storage (SSD)', value: laptop.specs.storage, icon: HardDrive, accent: '#0284C7', pinNum: 3, pinName: 'Pin #03: 2TB Pro NVMe SSD' },
       { label: 'Dual Studio Fan Cooling', value: laptop.specs.cooling, icon: Fan, accent: '#F59E0B', pinNum: 5, pinName: 'Pin #05: Symmetrical Cooling' },
+      { label: 'Studio PCB & Interconnect', value: '12-Layer Studio PCB • PCIe 4.0 Bus', icon: Layers, accent: '#0284C7', pinNum: 6, pinName: 'Pin #06: Studio PCB Bus' },
+      { label: 'Display 4K OLED (eDP)', value: '40-Pin eDP 1.4 Calibrated + HDMI 2.1', icon: Eye, accent: '#0EA5E9', pinNum: 7, pinName: 'Pin #07: Display Interface' },
+      { label: 'Studio VRM Power', value: 'Multi-Phase Alloy Chokes & Tantalum Array', icon: Cpu, accent: '#F59E0B', pinNum: 8, pinName: 'Pin #08: VRM Power Delivery' },
       { label: '90Wh Studio Endurance', value: laptop.specs.battery, icon: Battery, accent: '#EAB308', pinNum: 9, pinName: 'Pin #09: 90Wh Battery & 100W PD' },
+      { label: 'Wi-Fi 7 & USB4 / SD', value: 'Wi-Fi 7 + Dual USB4 40Gbps & SD Express', icon: Sparkles, accent: '#8B5CF6', pinNum: 10, pinName: 'Pin #10: Wireless & I/O' },
     ];
   } else {
     specItems = [
@@ -112,7 +123,11 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
       { label: 'Soldered Memory (RAM)', value: laptop.specs.ram, icon: Layers, accent: '#2DD4BF', pinNum: 4, pinName: 'Pin #04: 16GB DDR4 Soldered' },
       { label: 'NVMe Storage (SSD)', value: laptop.specs.storage, icon: HardDrive, accent: '#0D9488', pinNum: 3, pinName: 'Pin #03: 512GB PCIe 3.0 SSD' },
       { label: 'Single Fan Cooling', value: laptop.specs.cooling, icon: Fan, accent: '#F59E0B', pinNum: 5, pinName: 'Pin #05: Single Blower Fan' },
+      { label: 'Compact 6-Layer PCB', value: 'Ultra-Compact HDI PCB & System Bus', icon: Layers, accent: '#0D9488', pinNum: 6, pinName: 'Pin #06: System Bus PCB' },
+      { label: 'Display Ribbon (eDP)', value: '30-Pin eDP 1.4 Full HD + HDMI', icon: Eye, accent: '#0EA5E9', pinNum: 7, pinName: 'Pin #07: Display Interface' },
+      { label: 'Compact 4+1 Phase VRM', value: 'Digital VRM Low-Power Stages', icon: Cpu, accent: '#F59E0B', pinNum: 8, pinName: 'Pin #08: VRM Power Delivery' },
       { label: '42Wh Battery & Power IC', value: laptop.specs.battery, icon: Battery, accent: '#EAB308', pinNum: 9, pinName: 'Pin #09: 42Wh Battery & BMS' },
+      { label: 'Wi-Fi 6 & USB-C I/O', value: 'Wi-Fi 6 (802.11ax) + USB-C & USB 3.2', icon: Sparkles, accent: '#8B5CF6', pinNum: 10, pinName: 'Pin #10: Wireless & I/O' },
     ];
   }
 
@@ -669,6 +684,16 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
                   )}
                 </div>
 
+                {/* Student-Friendly Quick Summary + Architecture Role */}
+                <div className="p-3 rounded-lg bg-emerald-50/60 border border-emerald-200/80">
+                  <h5 className="text-[10px] font-mono uppercase tracking-wider text-emerald-800 mb-1 font-bold">
+                    Ringkasan Singkat
+                  </h5>
+                  <p className="text-xs text-slate-800 leading-relaxed font-sans">
+                    {getComponentLearning(activePin.componentKey || activePin.threeType).shortFunction}
+                  </p>
+                </div>
+
                 {/* Architecture Role */}
                 <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
                   <h5 className="text-[10px] font-mono uppercase tracking-wider text-slate-500 mb-1 font-semibold">
@@ -711,6 +736,16 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
                     <strong className="text-slate-900">Catatan Inspeksi:</strong> {activePin.vrNote}
                   </p>
                 </div>
+                <a
+                  href={getYoutubeUrl(getComponentLearning(activePin.componentKey || activePin.threeType))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2 px-3 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-display text-xs font-bold flex items-center justify-center gap-2 shadow-2xs transition-all active:scale-95"
+                >
+                  <Youtube className="w-3.5 h-3.5" />
+                  <span>{getComponentLearning(activePin.componentKey || activePin.threeType).youtubeLabel || 'Tonton Video di YouTube'}</span>
+                  <ExternalLink className="w-3 h-3 opacity-80" />
+                </a>
                 <button
                   type="button"
                   onClick={() => {
@@ -932,6 +967,17 @@ export default function LaptopDetail({ laptopId, onNavigate }) {
                     </div>
                   ))}
                 </div>
+
+                <a
+                  href={getYoutubeUrl(getComponentLearning(activePin.componentKey || activePin.threeType))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2 px-3 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-display font-bold flex items-center justify-center gap-1.5 shadow-2xs mt-2 transition-all active:scale-95"
+                >
+                  <Youtube className="w-3.5 h-3.5" />
+                  <span>{getComponentLearning(activePin.componentKey || activePin.threeType).youtubeLabel || 'Tonton Video di YouTube'}</span>
+                  <ExternalLink className="w-3 h-3 opacity-80" />
+                </a>
 
                 <button
                   type="button"
