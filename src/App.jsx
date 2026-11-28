@@ -18,6 +18,8 @@ export default function App() {
   const [selectedLaptopId, setSelectedLaptopId] = useState('laptop-a');
   const [selectedArTargetId, setSelectedArTargetId] = useState('cpu');
   const [challengeTab, setChallengeTab] = useState('hub');
+  const [arScannerActive, setArScannerActive] = useState(false);
+  const [arAutoStartScanner, setArAutoStartScanner] = useState(false);
   
   // Page Transition state (smooth fade-in & slide-up ~220ms)
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -59,7 +61,15 @@ export default function App() {
     if (options?.targetId) {
       setSelectedArTargetId(options.targetId);
     }
-    if (page === currentPage && !options?.tab && !options?.targetId) return;
+    if (page === 'webar') {
+      const autoScan = Boolean(options?.autoScan);
+      setArAutoStartScanner(autoScan);
+      if (!autoScan) setArScannerActive(false);
+    } else {
+      setArScannerActive(false);
+      setArAutoStartScanner(false);
+    }
+    if (page === currentPage && !options?.tab && !options?.targetId && !options?.autoScan) return;
 
     if (navTimerRef.current) {
       clearTimeout(navTimerRef.current);
@@ -96,7 +106,7 @@ export default function App() {
     handleNavigate('laptop-detail');
   };
 
-  const isFullscreenAR = displayPage === 'webar';
+  const isFullscreenAR = displayPage === 'webar' && arScannerActive;
 
   return (
     <div className="h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#F8FAFC] text-[#0F172A] flex flex-col font-sans select-none relative">
@@ -170,7 +180,8 @@ export default function App() {
         {displayPage === 'webar' && (
           <WebARPage
             onNavigate={handleNavigate}
-            onBack={() => handleNavigate(previousPage || 'landing')}
+            onScannerModeChange={setArScannerActive}
+            autoStartScanner={arAutoStartScanner}
           />
         )}
 
@@ -178,7 +189,7 @@ export default function App() {
           <ARDetailPage
             targetId={selectedArTargetId}
             onSelectTarget={setSelectedArTargetId}
-            onBack={() => handleNavigate('webar')}
+            onBack={() => handleNavigate('webar', { autoScan: true })}
             onNavigate={handleNavigate}
           />
         )}

@@ -2,7 +2,7 @@
  * Central Semantic Versioning Configuration
  * Laptop Anatomy Education (VR • WebAR • Challenge Lab)
  */
-export const APP_VERSION = 'v2.3.0';
-export const APP_VERSION_NUMBER = '2.3.0';
-export const APP_RELEASE_NAME = 'Challenge Arena, Global UI & AR Upgrade';
+export const APP_VERSION = 'v2.3.1';
+export const APP_VERSION_NUMBER = '2.3.1';
+export const APP_RELEASE_NAME = 'AR State Machine & Marker Rotation Fix';
 

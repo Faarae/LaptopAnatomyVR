@@ -3,10 +3,11 @@ import { AR_COMPONENTS, getComponentByIndex } from './ar-data.js';
 // Application State
 const state = {
   view: 'landing', // 'landing' | 'scanner'
-  activeTargetIndex: null, // 0, 1, 2 or null
-  lastTargetIndex: 0, // default CPU
+  activeTargetIndex: null, // 0, 1, 2 or null (currently tracked)
+  lastTargetIndex: 0, // default CPU for info panel
+  lastDetectedMarkerIndex: null, // tracks marker identity changes for rotation reset
   scale: 1.0, // 0.25 to 2.5
-  rotationY: 0,
+  userRotationY: 0, // manual Y-rotation delta for the active marker only
   autoRotate: false,
   isSpeaking: false,
   sheetExpanded: false,
@@ -16,10 +17,26 @@ const state = {
   selectedVoice: null
 };
 
-const BASE_SCALES = {
-  0: 0.52, // CPU
-  1: 0.38, // RAM
-  2: 0.44  // SSD
+// Per-model default transform configuration (prevents cross-marker rotation leakage)
+const MODEL_CONFIGS = {
+  0: {
+    elementId: 'model-cpu',
+    baseScale: 0.52,
+    defaultRotation: { x: 55, y: 0, z: 0 },
+    defaultPosition: '0 0 0.14'
+  },
+  1: {
+    elementId: 'model-ram',
+    baseScale: 0.38,
+    defaultRotation: { x: 55, y: 0, z: 0 },
+    defaultPosition: '0 0 0.14'
+  },
+  2: {
+    elementId: 'model-ssd',
+    baseScale: 0.44,
+    defaultRotation: { x: 55, y: 0, z: 0 },
+    defaultPosition: '0 0 0.14'
+  }
 };
 
 const elements = {
@@ -89,26 +106,47 @@ function showToast(message, duration = 2600) {
   }, duration);
 }
 
-function applyModelTransform() {
-  if (state.activeTargetIndex === null) return;
-  const targetId = `model-${state.activeTargetIndex === 0 ? 'cpu' : state.activeTargetIndex === 1 ? 'ram' : 'ssd'}`;
-  const modelEl = document.getElementById(targetId);
+function resetModelRotationToDefault(targetIndex) {
+  const cfg = MODEL_CONFIGS[targetIndex];
+  if (!cfg) return;
+  const modelEl = document.getElementById(cfg.elementId);
   if (!modelEl) return;
 
-  const base = BASE_SCALES[state.activeTargetIndex] || 0.45;
-  const currentScale = base * state.scale;
+  const { x, y, z } = cfg.defaultRotation;
+  modelEl.setAttribute('rotation', `${x} ${y} ${z}`);
+  if (modelEl.object3D) {
+    const degToRad = Math.PI / 180;
+    modelEl.object3D.rotation.set(x * degToRad, y * degToRad, z * degToRad);
+    modelEl.object3D.updateMatrix();
+  }
+}
+
+function applyModelTransform(targetIdx = state.activeTargetIndex) {
+  if (targetIdx === null || targetIdx === undefined) return;
+  const cfg = MODEL_CONFIGS[targetIdx];
+  if (!cfg) return;
+  const modelEl = document.getElementById(cfg.elementId);
+  if (!modelEl) return;
+
+  const currentScale = cfg.baseScale * state.scale;
+  const rotX = cfg.defaultRotation.x;
+  const rotY = (cfg.defaultRotation.y + state.userRotationY + 360) % 360;
+  const rotZ = cfg.defaultRotation.z;
+
   modelEl.setAttribute('scale', `${currentScale} ${currentScale} ${currentScale}`);
-  modelEl.setAttribute('rotation', `55 ${state.rotationY} 0`);
-  modelEl.setAttribute('position', '0 0 0.14');
+  modelEl.setAttribute('rotation', `${rotX} ${rotY} ${rotZ}`);
+  modelEl.setAttribute('position', cfg.defaultPosition);
 
   if (modelEl.object3D) {
+    const degToRad = Math.PI / 180;
+    modelEl.object3D.rotation.set(rotX * degToRad, rotY * degToRad, rotZ * degToRad);
     modelEl.object3D.visible = true;
   }
 }
 
 function animationLoop() {
   if (state.autoRotate && state.activeTargetIndex !== null) {
-    state.rotationY = (state.rotationY + 1.2) % 360;
+    state.userRotationY = (state.userRotationY + 1.2) % 360;
     applyModelTransform();
   }
   requestAnimationFrame(animationLoop);
@@ -267,21 +305,38 @@ function startARSystem() {
     }
   });
 
+  const classifyCameraError = (err) => {
+    const name = err?.name || '';
+    const msg = String(err?.message || '').toLowerCase();
+    if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || msg.includes('permission') || msg.includes('denied')) {
+      return 'permission-denied';
+    }
+    if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || msg.includes('not found') || msg.includes('no camera')) {
+      return 'camera-unavailable';
+    }
+    return 'init-failed';
+  };
+
   const triggerStart = () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      notifyParent('arError', { status: 'error', reason: 'camera-unavailable' });
+      return;
+    }
+
     const arSystem = sceneEl.systems && sceneEl.systems['mindar-image-system'];
     if (arSystem && typeof arSystem.start === 'function') {
       try {
         const res = arSystem.start();
         if (res && typeof res.catch === 'function') {
-          res.catch(() => {
-            notifyParent('arError', { status: 'error' });
+          res.catch((err) => {
+            notifyParent('arError', { status: 'error', reason: classifyCameraError(err) });
           });
         }
         setTimeout(() => {
           window.dispatchEvent(new Event('resize'));
         }, 300);
       } catch (e) {
-        notifyParent('arError', { status: 'error' });
+        notifyParent('arError', { status: 'error', reason: classifyCameraError(e) });
       }
     } else {
       // Retry briefly if MindAR system hasn't attached yet
@@ -289,10 +344,17 @@ function startARSystem() {
         const retrySys = sceneEl.systems && sceneEl.systems['mindar-image-system'];
         if (retrySys && typeof retrySys.start === 'function') {
           try {
-            retrySys.start();
+            const res = retrySys.start();
+            if (res && typeof res.catch === 'function') {
+              res.catch((err) => {
+                notifyParent('arError', { status: 'error', reason: classifyCameraError(err) });
+              });
+            }
           } catch (e) {
-            notifyParent('arError', { status: 'error' });
+            notifyParent('arError', { status: 'error', reason: classifyCameraError(e) });
           }
+        } else {
+          notifyParent('arError', { status: 'error', reason: 'init-failed' });
         }
       }, 250);
     }
@@ -312,9 +374,13 @@ function startARSystem() {
     notifyParent('arReady', { status: 'ready' });
   });
 
-  sceneEl.addEventListener('arError', () => {
+  sceneEl.addEventListener('arError', (evt) => {
     showToast('Kamera gagal dibuka atau izin ditolak.');
-    notifyParent('arError', { status: 'error' });
+    const rawDetail = evt?.detail?.error || '';
+    const reason = String(rawDetail).toLowerCase().includes('permission')
+      ? 'permission-denied'
+      : 'init-failed';
+    notifyParent('arError', { status: 'error', reason });
   });
 
   const targets = [
@@ -328,8 +394,29 @@ function startARSystem() {
     if (!targetEl) return;
 
     targetEl.addEventListener('targetFound', () => {
+      const markerChanged =
+        state.lastDetectedMarkerIndex !== null &&
+        state.lastDetectedMarkerIndex !== index;
+
+      if (markerChanged) {
+        // Reset previous model's transform so it never retains stale rotation
+        resetModelRotationToDefault(state.lastDetectedMarkerIndex);
+        state.userRotationY = 0;
+        if (state.autoRotate) {
+          state.autoRotate = false;
+          elements.btnAutoRotate?.classList.remove('btn-action-active');
+          notifyParent('autoRotateChanged', { autoRotate: false });
+        }
+        // Explicitly apply default orientation for the newly detected model
+        resetModelRotationToDefault(index);
+      } else if (state.lastDetectedMarkerIndex === null) {
+        state.userRotationY = 0;
+        resetModelRotationToDefault(index);
+      }
+
       state.activeTargetIndex = index;
       state.lastTargetIndex = index;
+      state.lastDetectedMarkerIndex = index;
       const comp = getComponentByIndex(index);
 
       if (elements.statusPill) elements.statusPill.className = 'status-pill status-found';
@@ -337,9 +424,9 @@ function startARSystem() {
       elements.reticle?.classList.add('reticle-hidden');
 
       updateBottomSheet(index);
-      applyModelTransform();
+      applyModelTransform(index);
       showToast(`Target Terdeteksi: ${comp ? comp.name : ''}`);
-      notifyParent('targetFound', { targetIndex: index });
+      notifyParent('targetFound', { targetIndex: index, rotationReset: markerChanged });
     });
 
     targetEl.addEventListener('targetLost', () => {
@@ -356,6 +443,12 @@ function startARSystem() {
 
 function stopARSystem() {
   stopTTS();
+  state.activeTargetIndex = null;
+  state.lastDetectedMarkerIndex = null;
+  state.userRotationY = 0;
+  state.autoRotate = false;
+  elements.btnAutoRotate?.classList.remove('btn-action-active');
+  [0, 1, 2].forEach((idx) => resetModelRotationToDefault(idx));
   const sceneEl = elements.aframeScene;
   if (sceneEl) {
     const arSystem = sceneEl.systems && sceneEl.systems['mindar-image-system'];
@@ -399,21 +492,37 @@ function handleScaleDown() {
 
 function handleResetScale() {
   state.scale = 1.0;
-  state.rotationY = 0;
+  state.userRotationY = 0;
   state.autoRotate = false;
   elements.btnAutoRotate?.classList.remove('btn-action-active');
+  if (state.activeTargetIndex !== null) {
+    resetModelRotationToDefault(state.activeTargetIndex);
+  }
   applyModelTransform();
   showToast('Reset Skala & Rotasi (1.0x)');
   notifyParent('scaleChanged', { scale: state.scale, autoRotate: false });
 }
 
+function handleResetRotation() {
+  state.userRotationY = 0;
+  state.autoRotate = false;
+  elements.btnAutoRotate?.classList.remove('btn-action-active');
+  if (state.activeTargetIndex !== null) {
+    resetModelRotationToDefault(state.activeTargetIndex);
+    applyModelTransform();
+  }
+  showToast('Orientasi rotasi di-reset');
+  notifyParent('autoRotateChanged', { autoRotate: false });
+  notifyParent('rotationReset', { targetIndex: state.activeTargetIndex });
+}
+
 function handleRotLeft() {
-  state.rotationY = (state.rotationY - 15 + 360) % 360;
+  state.userRotationY = (state.userRotationY - 15 + 360) % 360;
   applyModelTransform();
 }
 
 function handleRotRight() {
-  state.rotationY = (state.rotationY + 15) % 360;
+  state.userRotationY = (state.userRotationY + 15) % 360;
   applyModelTransform();
 }
 
@@ -484,6 +593,7 @@ function bindEvents() {
       case 'scaleUp': handleScaleUp(); break;
       case 'scaleDown': handleScaleDown(); break;
       case 'resetScale': handleResetScale(); break;
+      case 'resetRotation': handleResetRotation(); break;
       case 'rotLeft': handleRotLeft(); break;
       case 'rotRight': handleRotRight(); break;
       case 'toggleAutoRotate': handleToggleAutoRotate(); break;

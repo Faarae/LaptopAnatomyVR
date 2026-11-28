@@ -16,6 +16,29 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="./style.css" />
+
+  <!-- Synchronous pre-paint guard: prevent #landingView from ever flashing in embedded studio scanner mode -->
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('studio') === '1' || params.get('scan') === '1') {
+        document.documentElement.classList.add('ar-studio-scanner');
+      }
+    })();
+  </script>
+  <style>
+    html.ar-studio-scanner body {
+      background-color: #020617 !important;
+    }
+    html.ar-studio-scanner #landingView {
+      display: none !important;
+    }
+    html.ar-studio-scanner #scannerView {
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+    }
+  </style>
 </head>
 <body>
 
